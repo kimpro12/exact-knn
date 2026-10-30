@@ -28,6 +28,10 @@ std::vector<Neighbor> knn_gpu_v2(const std::vector<float>&, const std::vector<fl
 }
 
 namespace opt {
+std::vector<Neighbor> knn_gpu_v1_opt(const std::vector<float>&, const std::vector<float>&,
+                                     int, int, int, GpuTimings*) {
+    no_cuda("knn_gpu_v1_opt");
+}
 std::vector<Neighbor> knn_gpu_v2_opt(const std::vector<float>&, const std::vector<float>&,
                                      int, int, int, GpuTimings*) {
     no_cuda("knn_gpu_v2_opt");

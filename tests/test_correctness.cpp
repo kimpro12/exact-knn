@@ -27,14 +27,16 @@ using knn::Neighbor;
 using Vec = std::vector<float>;
 using Result = std::vector<Neighbor>;
 
-// V2OPT is the optimized extension (knn_gpu_opt.hpp); it must satisfy the same contract as V2.
-enum class Mode { CPU, V1, V2, V2OPT };
-const Mode kAllModes[] = {Mode::CPU, Mode::V1, Mode::V2, Mode::V2OPT};
+// V1OPT/V2OPT are the optimized extensions (knn_gpu_opt.hpp); they must satisfy the same
+// contract as V1/V2.
+enum class Mode { CPU, V1, V1OPT, V2, V2OPT };
+const Mode kAllModes[] = {Mode::CPU, Mode::V1, Mode::V1OPT, Mode::V2, Mode::V2OPT};
 
 const char* mode_name(Mode m) {
     switch (m) {
         case Mode::CPU: return "cpu";
         case Mode::V1: return "gpu_v1";
+        case Mode::V1OPT: return "gpu_v1_opt";
         case Mode::V2: return "gpu_v2";
         default: return "gpu_v2_opt";
     }
@@ -45,6 +47,7 @@ Result run_mode(Mode m, const Vec& X, const Vec& q, int N, int D, int k) {
     switch (m) {
         case Mode::CPU: return knn::knn_cpu(X, q, N, D, k);
         case Mode::V1: return knn::knn_gpu_v1(X, q, N, D, k);
+        case Mode::V1OPT: return knn::opt::knn_gpu_v1_opt(X, q, N, D, k);
         case Mode::V2: return knn::knn_gpu_v2(X, q, N, D, k);
         default: return knn::opt::knn_gpu_v2_opt(X, q, N, D, k);
     }
@@ -377,51 +380,54 @@ void t13_invalid_input(Ctx& c) {
 }
 
 void t14_opt_chunking(Ctx& c) {
-    // V2-opt pipeline: force tiny staging chunks (odd row counts, many chunks, both buffers
-    // reused) and compare with the oracle; also NaN located in a late chunk.
+    // V1-opt/V2-opt pipeline: force tiny staging chunks (odd row counts, many chunks, both
+    // buffers reused) and compare with the oracle; also NaN located in a late chunk.
     const std::size_t saved = knn::opt::chunk_bytes();
-    const int cfg[][3] = {{10007, 16, 10}, {3001, 8, 32}, {257, 3, 5}};
-    for (const auto& w : cfg) {
-        const int N = w[0], D = w[1], k = w[2];
-        const Vec X = knn::datagen::grid(static_cast<std::size_t>(N) * D, knn::datagen::x_seed(c.seed) + 14);
-        const Vec q = knn::datagen::grid(D, knn::datagen::q_seed(c.seed) + 14);
-        const Result ref = oracle(X, q, N, D, k);
-        for (std::size_t bytes : {std::size_t{4}, std::size_t{4 * 7 * 16}, std::size_t{4096}}) {
-            Case cs{"T14", "V2-opt chunked pipeline (tiny chunks)", std::to_string(bytes) + "B", N, D, k};
-            if (!c.gpu) {
-                report(c, cs, "gpu_v2_opt", c.gpu_reason, true);
-                continue;
-            }
-            std::string err;
-            try {
-                knn::opt::set_chunk_bytes(bytes);
-                err = exact(knn::opt::knn_gpu_v2_opt(X, q, N, D, k), ref, N, k);
-            } catch (const std::exception& e) {
-                err = std::string("unexpected exception: ") + e.what();
-            }
-            report(c, cs, "gpu_v2_opt", err);
-        }
-    }
-    {
-        const int N = 5000, D = 8;
-        Vec X = knn::datagen::uniform(static_cast<std::size_t>(N) * D, 9);
-        const Vec q = knn::datagen::uniform(D, 10);
-        X[static_cast<std::size_t>(4990) * D + 3] = std::numeric_limits<float>::quiet_NaN();
-        Case cs{"T14", "V2-opt rejects NaN in a late chunk, then still works", "1KiB", N, D, 4};
-        if (!c.gpu) {
-            report(c, cs, "gpu_v2_opt", c.gpu_reason, true);
-        } else {
-            knn::opt::set_chunk_bytes(1024);
-            std::string err = expect_invalid([&] { knn::opt::knn_gpu_v2_opt(X, q, N, D, 4); });
-            X[static_cast<std::size_t>(4990) * D + 3] = 0.0f;
-            if (err.empty()) {
+    for (Mode m : {Mode::V1OPT, Mode::V2OPT}) {
+        const char* mn = mode_name(m);
+        const int cfg[][3] = {{10007, 16, 10}, {3001, 8, 32}, {257, 3, 5}};
+        for (const auto& w : cfg) {
+            const int N = w[0], D = w[1], k = w[2];
+            const Vec X = knn::datagen::grid(static_cast<std::size_t>(N) * D, knn::datagen::x_seed(c.seed) + 14);
+            const Vec q = knn::datagen::grid(D, knn::datagen::q_seed(c.seed) + 14);
+            const Result ref = oracle(X, q, N, D, k);
+            for (std::size_t bytes : {std::size_t{4}, std::size_t{4 * 7 * 16}, std::size_t{4096}}) {
+                Case cs{"T14", "opt chunked pipeline (tiny chunks)", std::to_string(bytes) + "B", N, D, k};
+                if (!c.gpu) {
+                    report(c, cs, mn, c.gpu_reason, true);
+                    continue;
+                }
+                std::string err;
                 try {
-                    err = exact(knn::opt::knn_gpu_v2_opt(X, q, N, D, 4), oracle(X, q, N, D, 4), N, 4);
+                    knn::opt::set_chunk_bytes(bytes);
+                    err = exact(run_mode(m, X, q, N, D, k), ref, N, k);
                 } catch (const std::exception& e) {
                     err = std::string("unexpected exception: ") + e.what();
                 }
+                report(c, cs, mn, err);
             }
-            report(c, cs, "gpu_v2_opt", err);
+        }
+        {
+            const int N = 5000, D = 8;
+            Vec X = knn::datagen::uniform(static_cast<std::size_t>(N) * D, 9);
+            const Vec q = knn::datagen::uniform(D, 10);
+            X[static_cast<std::size_t>(4990) * D + 3] = std::numeric_limits<float>::quiet_NaN();
+            Case cs{"T14", "opt rejects NaN in a late chunk, then still works", "1KiB", N, D, 4};
+            if (!c.gpu) {
+                report(c, cs, mn, c.gpu_reason, true);
+            } else {
+                knn::opt::set_chunk_bytes(1024);
+                std::string err = expect_invalid([&] { run_mode(m, X, q, N, D, 4); });
+                X[static_cast<std::size_t>(4990) * D + 3] = 0.0f;
+                if (err.empty()) {
+                    try {
+                        err = exact(run_mode(m, X, q, N, D, 4), oracle(X, q, N, D, 4), N, 4);
+                    } catch (const std::exception& e) {
+                        err = std::string("unexpected exception: ") + e.what();
+                    }
+                }
+                report(c, cs, mn, err);
+            }
         }
     }
     knn::opt::set_chunk_bytes(saved);

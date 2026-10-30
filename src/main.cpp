@@ -20,8 +20,8 @@ namespace {
 void usage() {
     std::puts(
         "usage:\n"
-        "  knn_bench --mode cpu|gpu_v1|gpu_v2|gpu_v2_opt [--N 100000] [--D 64] [--k 10] [--seed 42]\n"
-        "            [--data uniform|grid] [--warmup 1] [--show 32] [--chunk-bytes N (gpu_v2_opt)]\n"
+        "  knn_bench --mode cpu|gpu_v1|gpu_v1_opt|gpu_v2|gpu_v2_opt [--N 100000] [--D 64] [--k 10] [--seed 42]\n"
+        "            [--data uniform|grid] [--warmup 1] [--show 32] [--chunk-bytes N (*_opt modes)]\n"
         "  knn_bench --verify [--seed 42]\n"
         "  knn_bench --suite [--repeat 20] [--warmup 3] [--output bench/results.csv] [--vary-k] [--seed 42]\n"
         "  knn_bench --info");
@@ -78,8 +78,9 @@ Args parse(int argc, char** argv) {
 }
 
 int run_single(const Args& a) {
-    if (a.mode != "cpu" && a.mode != "gpu_v1" && a.mode != "gpu_v2" && a.mode != "gpu_v2_opt")
-        throw std::invalid_argument("--mode must be cpu, gpu_v1, gpu_v2 or gpu_v2_opt");
+    if (a.mode != "cpu" && a.mode != "gpu_v1" && a.mode != "gpu_v1_opt" && a.mode != "gpu_v2" &&
+        a.mode != "gpu_v2_opt")
+        throw std::invalid_argument("--mode must be cpu, gpu_v1, gpu_v1_opt, gpu_v2 or gpu_v2_opt");
     if (a.data != "uniform" && a.data != "grid") throw std::invalid_argument("--data must be uniform or grid");
     if (a.N < 1 || a.D < 1) throw std::invalid_argument("--N and --D must be >= 1");
     const bool gpu_mode = a.mode != "cpu";
@@ -101,6 +102,7 @@ int run_single(const Args& a) {
     auto call = [&](knn::GpuTimings* t) {
         if (a.mode == "cpu") return knn::knn_cpu(X, q, a.N, a.D, a.k);
         if (a.mode == "gpu_v1") return knn::knn_gpu_v1(X, q, a.N, a.D, a.k, t);
+        if (a.mode == "gpu_v1_opt") return knn::opt::knn_gpu_v1_opt(X, q, a.N, a.D, a.k, t);
         if (a.mode == "gpu_v2") return knn::knn_gpu_v2(X, q, a.N, a.D, a.k, t);
         return knn::opt::knn_gpu_v2_opt(X, q, a.N, a.D, a.k, t);
     };
@@ -124,8 +126,8 @@ int run_single(const Args& a) {
     if (gpu_mode)
         std::printf("gpu components (CUDA events): h2d_ms=%.4f distance_ms=%.4f topk_ms=%.4f d2h_ms=%.4f\n",
                     t.h2d_ms, t.distance_ms, t.topk_ms, t.d2h_ms);
-    if (a.mode == "gpu_v2_opt")
-        std::puts("note: gpu_v2_opt is an extension; h2d_ms = overlapped H2D + distance span, distance_ms = 0");
+    if (a.mode.find("_opt") != std::string::npos)
+        std::puts("note: *_opt modes are extensions; h2d_ms = overlapped H2D + distance span, distance_ms = 0");
     return 0;
 }
 
