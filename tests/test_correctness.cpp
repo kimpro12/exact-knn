@@ -18,6 +18,7 @@
 #include "datagen.hpp"
 #include "gpu_info.hpp"
 #include "knn_api.hpp"
+#include "knn_gpu_opt.hpp"
 
 namespace knn_tests {
 namespace {
@@ -26,14 +27,16 @@ using knn::Neighbor;
 using Vec = std::vector<float>;
 using Result = std::vector<Neighbor>;
 
-enum class Mode { CPU, V1, V2 };
-const Mode kAllModes[] = {Mode::CPU, Mode::V1, Mode::V2};
+// V2OPT is the optimized extension (knn_gpu_opt.hpp); it must satisfy the same contract as V2.
+enum class Mode { CPU, V1, V2, V2OPT };
+const Mode kAllModes[] = {Mode::CPU, Mode::V1, Mode::V2, Mode::V2OPT};
 
 const char* mode_name(Mode m) {
     switch (m) {
         case Mode::CPU: return "cpu";
         case Mode::V1: return "gpu_v1";
-        default: return "gpu_v2";
+        case Mode::V2: return "gpu_v2";
+        default: return "gpu_v2_opt";
     }
 }
 bool is_gpu(Mode m) { return m != Mode::CPU; }
@@ -42,7 +45,8 @@ Result run_mode(Mode m, const Vec& X, const Vec& q, int N, int D, int k) {
     switch (m) {
         case Mode::CPU: return knn::knn_cpu(X, q, N, D, k);
         case Mode::V1: return knn::knn_gpu_v1(X, q, N, D, k);
-        default: return knn::knn_gpu_v2(X, q, N, D, k);
+        case Mode::V2: return knn::knn_gpu_v2(X, q, N, D, k);
+        default: return knn::opt::knn_gpu_v2_opt(X, q, N, D, k);
     }
 }
 
@@ -62,7 +66,7 @@ struct Case {
 
 void report(Ctx& c, const Case& cs, const char* mode, const std::string& err, bool skipped = false) {
     const char* tag = skipped ? "SKIP" : (err.empty() ? "PASS" : "FAIL");
-    std::printf("[%s] %-4s %-7s N=%-7d D=%-4d k=%-3d seed=%-8s %s\n", tag, cs.id, mode, cs.N, cs.D, cs.k,
+    std::printf("[%s] %-4s %-10s N=%-7d D=%-4d k=%-3d seed=%-8s %s\n", tag, cs.id, mode, cs.N, cs.D, cs.k,
                 cs.seed.c_str(), cs.desc);
     if (skipped) {
         std::printf("       -> reason: %s\n", err.c_str());
@@ -372,6 +376,57 @@ void t13_invalid_input(Ctx& c) {
     }
 }
 
+void t14_opt_chunking(Ctx& c) {
+    // V2-opt pipeline: force tiny staging chunks (odd row counts, many chunks, both buffers
+    // reused) and compare with the oracle; also NaN located in a late chunk.
+    const std::size_t saved = knn::opt::chunk_bytes();
+    const int cfg[][3] = {{10007, 16, 10}, {3001, 8, 32}, {257, 3, 5}};
+    for (const auto& w : cfg) {
+        const int N = w[0], D = w[1], k = w[2];
+        const Vec X = knn::datagen::grid(static_cast<std::size_t>(N) * D, knn::datagen::x_seed(c.seed) + 14);
+        const Vec q = knn::datagen::grid(D, knn::datagen::q_seed(c.seed) + 14);
+        const Result ref = oracle(X, q, N, D, k);
+        for (std::size_t bytes : {std::size_t{4}, std::size_t{4 * 7 * 16}, std::size_t{4096}}) {
+            Case cs{"T14", "V2-opt chunked pipeline (tiny chunks)", std::to_string(bytes) + "B", N, D, k};
+            if (!c.gpu) {
+                report(c, cs, "gpu_v2_opt", c.gpu_reason, true);
+                continue;
+            }
+            std::string err;
+            try {
+                knn::opt::set_chunk_bytes(bytes);
+                err = exact(knn::opt::knn_gpu_v2_opt(X, q, N, D, k), ref, N, k);
+            } catch (const std::exception& e) {
+                err = std::string("unexpected exception: ") + e.what();
+            }
+            report(c, cs, "gpu_v2_opt", err);
+        }
+    }
+    {
+        const int N = 5000, D = 8;
+        Vec X = knn::datagen::uniform(static_cast<std::size_t>(N) * D, 9);
+        const Vec q = knn::datagen::uniform(D, 10);
+        X[static_cast<std::size_t>(4990) * D + 3] = std::numeric_limits<float>::quiet_NaN();
+        Case cs{"T14", "V2-opt rejects NaN in a late chunk, then still works", "1KiB", N, D, 4};
+        if (!c.gpu) {
+            report(c, cs, "gpu_v2_opt", c.gpu_reason, true);
+        } else {
+            knn::opt::set_chunk_bytes(1024);
+            std::string err = expect_invalid([&] { knn::opt::knn_gpu_v2_opt(X, q, N, D, 4); });
+            X[static_cast<std::size_t>(4990) * D + 3] = 0.0f;
+            if (err.empty()) {
+                try {
+                    err = exact(knn::opt::knn_gpu_v2_opt(X, q, N, D, 4), oracle(X, q, N, D, 4), N, 4);
+                } catch (const std::exception& e) {
+                    err = std::string("unexpected exception: ") + e.what();
+                }
+            }
+            report(c, cs, "gpu_v2_opt", err);
+        }
+    }
+    knn::opt::set_chunk_bytes(saved);
+}
+
 void gd_gpu_distances(Ctx& c) {
     // G2: gpu_compute_distances returns all N distances, each within tolerance of the CPU value.
     const int cfg[][2] = {{1, 1}, {5, 2}, {257, 8}, {1003, 16}, {10000, 32}};
@@ -430,6 +485,7 @@ int run_correctness_suite(std::uint64_t seed) {
     t11_k_values_and_hierarchy(c);
     t12_invalid_k(c);
     t13_invalid_input(c);
+    t14_opt_chunking(c);
     gd_gpu_distances(c);
 
     std::printf("== summary: %d PASS, %d FAIL, %d SKIP ==\n", c.pass, c.fail, c.skip);

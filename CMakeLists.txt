@@ -24,7 +24,7 @@ if(KNN_ENABLE_CUDA)
   enable_language(CUDA)
   set(CMAKE_CUDA_STANDARD 17)
   set(CMAKE_CUDA_STANDARD_REQUIRED ON)
-  set(KNN_GPU_SOURCES src/cuda_distances.cu src/cuda_topk.cu)
+  set(KNN_GPU_SOURCES src/cuda_distances.cu src/cuda_topk.cu src/cuda_v2_opt.cu)
 else()
   # CPU-only build: GPU entry points throw (never fake results); GPU tests SKIP.
   set(KNN_GPU_SOURCES src/gpu_unavailable.cpp)

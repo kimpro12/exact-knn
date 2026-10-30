@@ -114,6 +114,47 @@ __global__ void block_topk_kernel(const float* __restrict__ dist, const Neighbor
 
 inline unsigned blocks_for(long long n) { return static_cast<unsigned>((n + kBlock - 1) / kBlock); }
 
+std::size_t topk_scratch_size(int N, int k) {
+    // Largest intermediate set is the first stage output: ceil(N/B)*k (< N when N > B).
+    return N > kBlock ? static_cast<std::size_t>(blocks_for(N)) * k : 0;
+}
+
+void launch_hierarchical_topk(const float* d_dist, int N, int k, Neighbor* d_ping, Neighbor* d_pong,
+                              Neighbor* d_out, cudaStream_t stream) {
+    long long count = N;
+    if (count <= kBlock) {
+        block_topk_kernel<true><<<1, kBlock, 0, stream>>>(d_dist, nullptr, N, k, d_out);
+        KNN_CUDA_CHECK_LAUNCH("block_topk_kernel<final,from distances>");
+        return;
+    }
+    unsigned blocks = blocks_for(count);
+    block_topk_kernel<true><<<blocks, kBlock, 0, stream>>>(d_dist, nullptr, N, k, d_ping);
+    KNN_CUDA_CHECK_LAUNCH("block_topk_kernel<stage 0>");
+    count = static_cast<long long>(blocks) * k;
+    Neighbor* src = d_ping;
+    Neighbor* dst = d_pong;
+    while (count > kBlock) {
+        blocks = blocks_for(count);
+        const long long next = static_cast<long long>(blocks) * k;
+        if (next >= count) throw std::logic_error("knn_gpu_v2: candidate set did not shrink");
+        block_topk_kernel<false><<<blocks, kBlock, 0, stream>>>(nullptr, src, static_cast<int>(count), k, dst);
+        KNN_CUDA_CHECK_LAUNCH("block_topk_kernel<stage>");
+        count = next;
+        std::swap(src, dst);
+    }
+    // Final stage: <= B candidates (may contain sentinels) -> exactly k winners.
+    block_topk_kernel<false><<<1, kBlock, 0, stream>>>(nullptr, src, static_cast<int>(count), k, d_out);
+    KNN_CUDA_CHECK_LAUNCH("block_topk_kernel<final>");
+}
+
+void check_final_ids(const Neighbor* result, int N, int k) {
+    // Invariant check (not selection): with N >= k at least k valid candidates survive every stage.
+    for (int r = 0; r < k; ++r)
+        if (result[r].id < 0 || result[r].id >= N)
+            throw std::logic_error("knn_gpu_v2: internal error, sentinel/invalid id in final result at rank " +
+                                   std::to_string(r));
+}
+
 }  // namespace cuda_detail
 
 std::vector<Neighbor> knn_gpu_v2(const std::vector<float>& X, const std::vector<float>& q,
@@ -128,8 +169,7 @@ std::vector<Neighbor> knn_gpu_v2(const std::vector<float>& X, const std::vector<
     const std::size_t nd = n * static_cast<std::size_t>(D);
     const cudaStream_t stream = 0;
 
-    // Largest intermediate set is the first stage output: ceil(N/B)*k (< N when N > B).
-    const std::size_t cap = N > kBlock ? static_cast<std::size_t>(blocks_for(N)) * k : 0;
+    const std::size_t cap = topk_scratch_size(N, k);
     DeviceBuffer<float> d_X(nd), d_q(static_cast<std::size_t>(D)), d_dist(n);
     DeviceBuffer<Neighbor> d_ping(cap), d_pong(cap), d_out(static_cast<std::size_t>(k));
     std::vector<Neighbor> result(static_cast<std::size_t>(k));
@@ -143,30 +183,7 @@ std::vector<Neighbor> knn_gpu_v2(const std::vector<float>& X, const std::vector<
     t.mark(2, stream);
 
     // Hierarchical selection, entirely on the device.
-    long long count = N;
-    if (count <= kBlock) {
-        block_topk_kernel<true><<<1, kBlock, 0, stream>>>(d_dist.get(), nullptr, N, k, d_out.get());
-        KNN_CUDA_CHECK_LAUNCH("block_topk_kernel<final,from distances>");
-    } else {
-        unsigned blocks = blocks_for(count);
-        block_topk_kernel<true><<<blocks, kBlock, 0, stream>>>(d_dist.get(), nullptr, N, k, d_ping.get());
-        KNN_CUDA_CHECK_LAUNCH("block_topk_kernel<stage 0>");
-        count = static_cast<long long>(blocks) * k;
-        Neighbor* src = d_ping.get();
-        Neighbor* dst = d_pong.get();
-        while (count > kBlock) {
-            blocks = blocks_for(count);
-            const long long next = static_cast<long long>(blocks) * k;
-            if (next >= count) throw std::logic_error("knn_gpu_v2: candidate set did not shrink");
-            block_topk_kernel<false><<<blocks, kBlock, 0, stream>>>(nullptr, src, static_cast<int>(count), k, dst);
-            KNN_CUDA_CHECK_LAUNCH("block_topk_kernel<stage>");
-            count = next;
-            std::swap(src, dst);
-        }
-        // Final stage: <= B candidates (may contain sentinels) -> exactly k winners.
-        block_topk_kernel<false><<<1, kBlock, 0, stream>>>(nullptr, src, static_cast<int>(count), k, d_out.get());
-        KNN_CUDA_CHECK_LAUNCH("block_topk_kernel<final>");
-    }
+    launch_hierarchical_topk(d_dist.get(), N, k, d_ping.get(), d_pong.get(), d_out.get(), stream);
     t.mark(3, stream);
 
     // Only the k final neighbors cross back to the host.
@@ -182,11 +199,7 @@ std::vector<Neighbor> knn_gpu_v2(const std::vector<float>& X, const std::vector<
         timings->d2h_ms = t.between(3, 4);
     }
 
-    // Invariant check (not selection): with N >= k at least k valid candidates survive every stage.
-    for (int r = 0; r < k; ++r)
-        if (result[r].id < 0 || result[r].id >= N)
-            throw std::logic_error("knn_gpu_v2: internal error, sentinel/invalid id in final result at rank " +
-                                   std::to_string(r));
+    check_final_ids(result.data(), N, k);
     return result;
 }
 

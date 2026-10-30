@@ -12,6 +12,7 @@
 #include "datagen.hpp"
 #include "gpu_info.hpp"
 #include "knn_api.hpp"
+#include "knn_gpu_opt.hpp"
 #include "test_correctness.hpp"
 
 namespace {
@@ -19,8 +20,8 @@ namespace {
 void usage() {
     std::puts(
         "usage:\n"
-        "  knn_bench --mode cpu|gpu_v1|gpu_v2 [--N 100000] [--D 64] [--k 10] [--seed 42]\n"
-        "            [--data uniform|grid] [--warmup 1] [--show 32]\n"
+        "  knn_bench --mode cpu|gpu_v1|gpu_v2|gpu_v2_opt [--N 100000] [--D 64] [--k 10] [--seed 42]\n"
+        "            [--data uniform|grid] [--warmup 1] [--show 32] [--chunk-bytes N (gpu_v2_opt)]\n"
         "  knn_bench --verify [--seed 42]\n"
         "  knn_bench --suite [--repeat 20] [--warmup 3] [--output bench/results.csv] [--vary-k] [--seed 42]\n"
         "  knn_bench --info");
@@ -29,6 +30,7 @@ void usage() {
 struct Args {
     std::string mode, data = "uniform", output = "bench/results.csv";
     int N = 100000, D = 64, k = 10, repeat = 20, warmup = -1, show = 32;
+    long long chunk_bytes = 0;
     std::uint64_t seed = 42;
     bool verify = false, suite = false, vary_k = false, info = false;
 };
@@ -62,6 +64,7 @@ Args parse(int argc, char** argv) {
         else if (f == "--data") a.data = val();
         else if (f == "--warmup") a.warmup = to_i32(f, val());
         else if (f == "--show") a.show = to_i32(f, val());
+        else if (f == "--chunk-bytes") a.chunk_bytes = to_int(f, val());
         else if (f == "--repeat") a.repeat = to_i32(f, val());
         else if (f == "--output") a.output = val();
         else if (f == "--verify") a.verify = true;
@@ -75,8 +78,8 @@ Args parse(int argc, char** argv) {
 }
 
 int run_single(const Args& a) {
-    if (a.mode != "cpu" && a.mode != "gpu_v1" && a.mode != "gpu_v2")
-        throw std::invalid_argument("--mode must be cpu, gpu_v1 or gpu_v2");
+    if (a.mode != "cpu" && a.mode != "gpu_v1" && a.mode != "gpu_v2" && a.mode != "gpu_v2_opt")
+        throw std::invalid_argument("--mode must be cpu, gpu_v1, gpu_v2 or gpu_v2_opt");
     if (a.data != "uniform" && a.data != "grid") throw std::invalid_argument("--data must be uniform or grid");
     if (a.N < 1 || a.D < 1) throw std::invalid_argument("--N and --D must be >= 1");
     const bool gpu_mode = a.mode != "cpu";
@@ -98,8 +101,10 @@ int run_single(const Args& a) {
     auto call = [&](knn::GpuTimings* t) {
         if (a.mode == "cpu") return knn::knn_cpu(X, q, a.N, a.D, a.k);
         if (a.mode == "gpu_v1") return knn::knn_gpu_v1(X, q, a.N, a.D, a.k, t);
-        return knn::knn_gpu_v2(X, q, a.N, a.D, a.k, t);
+        if (a.mode == "gpu_v2") return knn::knn_gpu_v2(X, q, a.N, a.D, a.k, t);
+        return knn::opt::knn_gpu_v2_opt(X, q, a.N, a.D, a.k, t);
     };
+    if (a.chunk_bytes > 0) knn::opt::set_chunk_bytes(static_cast<std::size_t>(a.chunk_bytes));
     const int warmup = a.warmup >= 0 ? a.warmup : 1;
     for (int i = 0; i < warmup; ++i) call(nullptr);
 
@@ -119,6 +124,8 @@ int run_single(const Args& a) {
     if (gpu_mode)
         std::printf("gpu components (CUDA events): h2d_ms=%.4f distance_ms=%.4f topk_ms=%.4f d2h_ms=%.4f\n",
                     t.h2d_ms, t.distance_ms, t.topk_ms, t.d2h_ms);
+    if (a.mode == "gpu_v2_opt")
+        std::puts("note: gpu_v2_opt is an extension; h2d_ms = overlapped H2D + distance span, distance_ms = 0");
     return 0;
 }
 

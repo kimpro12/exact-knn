@@ -8,6 +8,8 @@
 #include <string>
 #include <utility>
 
+#include "knn_api.hpp"
+
 namespace knn {
 namespace cuda_detail {
 
@@ -36,7 +38,15 @@ public:
     }
     DeviceBuffer(const DeviceBuffer&) = delete;
     DeviceBuffer& operator=(const DeviceBuffer&) = delete;
-    DeviceBuffer(DeviceBuffer&& o) noexcept : ptr_(std::exchange(o.ptr_, nullptr)), count_(o.count_) {}
+    DeviceBuffer(DeviceBuffer&& o) noexcept : ptr_(std::exchange(o.ptr_, nullptr)), count_(std::exchange(o.count_, 0)) {}
+    DeviceBuffer& operator=(DeviceBuffer&& o) noexcept {
+        if (this != &o) {
+            if (ptr_) cudaFree(ptr_);
+            ptr_ = std::exchange(o.ptr_, nullptr);
+            count_ = std::exchange(o.count_, 0);
+        }
+        return *this;
+    }
 
     T* get() const { return ptr_; }
     std::size_t size() const { return count_; }
@@ -93,6 +103,15 @@ private:
 // Defined in cuda_distances.cu: one thread per data vector, dist[i] = ||X_i - q||^2.
 void launch_distances(const float* d_X, const float* d_q, int N, int D, float* d_dist,
                       cudaStream_t stream);
+
+// Defined in cuda_topk.cu (shared by V2 and the V2-opt extension).
+// Scratch elements needed for each of the two ping-pong candidate buffers.
+std::size_t topk_scratch_size(int N, int k);
+// Enqueues the full hierarchical block Top-k on `stream`; writes exactly k Neighbors to d_out.
+void launch_hierarchical_topk(const float* d_dist, int N, int k, Neighbor* d_ping, Neighbor* d_pong,
+                              Neighbor* d_out, cudaStream_t stream);
+// Throws if any of the k final ids is a sentinel / out of [0, N).
+void check_final_ids(const Neighbor* result, int N, int k);
 
 }  // namespace cuda_detail
 }  // namespace knn
