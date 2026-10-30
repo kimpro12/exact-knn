@@ -74,28 +74,28 @@ Cùng mã nguồn, cùng RTX 3060 và Ryzen 5600X, chỉ khác link PCIe x16 (t�
 
 | Workload | H2D V2 | distance | top-k | V2 end-to-end | V0 CPU | Speedup V2 |
 |---|---:|---:|---:|---:|---:|---:|
-| 10k×32, k=10 | 0.104 | 0.012 | 0.019 | 0.297 | 0.138 | 0.46× |
-| 100k×64, k=10 | 1.19 | 0.138 | 0.043 | 2.12 | 3.48 | **1.64×** |
-| 1M×128, k=10 | 33.4 | 3.01 | 0.313 | 55.6 | 85.9 | **1.55×** |
+| 10k×32, k=10 | 0.100 | 0.012 | 0.019 | 0.308 | 0.136 | 0.44× |
+| 100k×64, k=10 | 1.22 | 0.139 | 0.044 | 2.38 | 3.48 | **1.46×** |
+| 1M×128, k=10 | 33.4 | 3.00 | 0.313 | 57.5 | 86.1 | **1.50×** |
 
-H2D 512 MB giảm từ 179 ms xuống 33.4 ms, tương đương khoảng 15.4 GB/s với pageable memory. Thời gian các kernel gần như không đổi. Như vậy cùng một bản V2 đã đổi từ thua CPU (0.43×) sang thắng CPU (1.55×), và điều quyết định là đường truyền PCIe chứ không phải GPU. Khi H2D đã nhanh, overhead phía host trở thành phần đáng kể: khoảng 34% thời gian V2 ở 1M (≈ 19 ms) dùng cho quét kiểm tra NaN/Inf trên 512 MB và cho `cudaMalloc`/`cudaFree` 512 MB mỗi lần gọi.
+H2D 512 MB giảm từ 179 ms xuống 33.4 ms, tương đương khoảng 15.4 GB/s với pageable memory. Thời gian các kernel gần như không đổi. Như vậy cùng một bản V2 đã đổi từ thua CPU (0.43×) sang thắng CPU (1.50×), và điều quyết định là đường truyền PCIe chứ không phải GPU. Khi H2D đã nhanh, overhead phía host trở thành phần đáng kể: khoảng 36% thời gian V2 ở 1M (≈ 21 ms) dùng cho quét kiểm tra NaN/Inf trên 512 MB và cho `cudaMalloc`/`cudaFree` 512 MB mỗi lần gọi.
 
-## 9. Bản mở rộng V2-opt (ngoài spec, `src/cuda_v2_opt.cu`)
+## 9. Bản mở rộng V1-opt / V2-opt (ngoài spec, `src/cuda_opt.cu`)
 
-V2-opt **không thay đổi contract**: đầu vào, cách validate, k ≤ 32 và kết quả đều giống V2. Nó dùng lại đúng distance kernel và `launch_hierarchical_topk` của V2, chỉ thay đổi phía host:
+Hai bản này **không thay đổi contract**: đầu vào, cách validate, k ≤ 32 và kết quả đều giống V1/V2 tương ứng. Cả hai dùng chung một hàm pipeline (`enqueue_distance_pipeline`) và dùng lại đúng distance kernel của V1/V2. Sau pipeline, **V1-opt** copy cả N distances về host rồi gọi `select_topk_cpu` giống V1; **V2-opt** chạy `launch_hierarchical_topk` trên GPU và chỉ copy về k kết quả, giống V2. Các thay đổi đều nằm ở phía host:
 
 1. **Pipeline theo chunk:** X được chia thành các chunk 4 MiB. Với chunk c, host copy dữ liệu vào pinned buffer `c mod 2` và đồng thời kiểm tra NaN/Inf trong cùng vòng lặp. Sau đó `cudaMemcpyAsync` đưa chunk lên GPU và launch distance kernel cho các dòng của chunk, cả hai trên stream `c mod 2`. Trước khi ghi đè một pinned buffer, host chờ event báo H2D trước đó từ buffer này đã xong. Nhờ vậy việc copy vào staging trên CPU, DMA H2D và kernel của các chunk khác nhau chạy chồng lên nhau. Cuối cùng stream 0 chờ stream 1 qua event rồi chạy Top-k.
 2. **Bộ nhớ dùng lại:** device buffer, pinned buffer, stream và event được cache theo kiểu chỉ tăng kích thước, có mutex bảo vệ, và giải phóng bằng `release_gpu_opt_resources()`.
-3. **Tính đúng:** test T14 ép chunk 4 B, 448 B và 4 KiB (hàng nghìn chunk, số dòng lẻ) và so với oracle. Test cũng kiểm tra NaN nằm ở chunk cuối bị từ chối, sau đó lần gọi tiếp theo vẫn đúng. Bộ test chung (T01–T13) cũng chạy trên V2-opt. Kết quả 181/181 PASS, compute-sanitizer 0 lỗi.
+3. **Tính đúng:** test T14 ép chunk 4 B, 448 B và 4 KiB (hàng nghìn chunk, số dòng lẻ) cho cả hai bản và so với oracle. Test cũng kiểm tra NaN nằm ở chunk cuối bị từ chối, sau đó lần gọi tiếp theo vẫn đúng. Bộ test chung (T01–T13) cũng chạy trên cả V1-opt và V2-opt. Kết quả 232/232 PASS, compute-sanitizer 0 lỗi.
 
-Đã thử nhiều kích thước chunk với workload 1M×128 (mỗi kích thước 3 lần): 1 MiB 32.9 ms, **4 MiB 30.4 ms**, 16 MiB 36.5 ms, 64 MiB 49.9 ms. Chunk lớn chồng việc kém hơn (chunk đầu và chunk cuối không có gì chạy song song). Nhiều khả năng chunk nhỏ còn có lợi vì vừa trong cache L3 32 MB của CPU, nhưng điểm này chưa được đo trực tiếp.
+Đã thử nhiều kích thước chunk với V2-opt ở workload 1M×128 (mỗi kích thước 3 lần): 1 MiB 32.9 ms, **4 MiB 30.4 ms**, 16 MiB 36.5 ms, 64 MiB 49.9 ms. Chunk lớn chồng việc kém hơn (chunk đầu và chunk cuối không có gì chạy song song). Nhiều khả năng chunk nhỏ còn có lợi vì vừa trong cache L3 32 MB của CPU, nhưng điểm này chưa được đo trực tiếp.
 
-| Workload (máy x16) | V2 | V2-opt | Speedup V2-opt so với CPU |
-|---|---:|---:|---:|
-| 10k×32, k=10 | 0.297 | 0.161 | 0.85× |
-| 100k×64, k=10 | 2.12 | 1.51 | 2.30× |
-| 1M×128, k=10 | 55.6 | 30.9 | **2.78×** |
+| Workload (máy x16, ms) | V1 | V1-opt | V2 | V2-opt | Speedup V1-opt | Speedup V2-opt |
+|---|---:|---:|---:|---:|---:|---:|
+| 10k×32, k=10 | 0.305 | 0.174 | 0.308 | 0.159 | 0.78× | 0.86× |
+| 100k×64, k=10 | 2.62 | 1.99 | 2.38 | 1.53 | 1.75× | 2.28× |
+| 1M×128, k=10 | 65.0 | 40.4 | 57.5 | 30.9 | 2.13× | **2.79×** |
 
-Ở workload 1M, pipeline H2D + distance mất 30.6 ms cho 512 MB, tức khoảng 16.7 GB/s. Con số này đã gồm cả việc copy vào staging trên CPU và bước kiểm tra NaN/Inf. Speedup trong bảng là của **bản mở rộng**, được báo cáo tách riêng và không thay cho speedup V2 theo spec.
+Ở workload 1M, pipeline H2D + distance mất 30.5–31.0 ms cho 512 MB, tức khoảng 16.5 GB/s. Phần còn lại của V1-opt (9.0 ms) gần như đúng bằng thời gian `select_topk_cpu` trên 1M distances (9.0 ms). Như vậy, sau khi bỏ hết overhead phía host, chênh lệch giữa V1-opt và V2-opt chính là cái giá của việc chọn top-k trên CPU. Con số này đã gồm cả việc copy vào staging trên CPU và bước kiểm tra NaN/Inf. Speedup trong bảng là của **các bản mở rộng**, được báo cáo tách riêng và không thay cho speedup V1/V2 theo spec. Bảng đầy đủ nằm ở `bench/results/comparison.md`.
 
 Không tuyên bố đã cài đặt WarpSelect, và không lấy thời gian kernel đơn lẻ để kết luận về hiệu năng toàn pipeline.

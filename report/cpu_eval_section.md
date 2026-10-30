@@ -13,9 +13,9 @@ Cho X gồm N vector float32 D chiều (row-major) và một truy vấn q, cần
 
 ## 3. Ma trận test và kết quả quan sát được
 
-Chạy `knn_bench --verify --seed 42` trên RTX 3060 cho kết quả **181 PASS, 0 FAIL, 0 SKIP** (`bench/results/pcie_x16/verify_gpu.txt`). Con số này gồm cả bản mở rộng `gpu_v2_opt`: nó chạy toàn bộ T01–T13 giống V2, cộng thêm T14 (chunk rất nhỏ). Trước khi có V2-opt, máy x4 cho 130/130 PASS. Bản CPU-only cho 43 PASS, 0 FAIL, 138 SKIP; các case GPU SKIP kèm lý do "built with KNN_ENABLE_CUDA=OFF".
+Chạy `knn_bench --verify --seed 42` trên RTX 3060 cho kết quả **232 PASS, 0 FAIL, 0 SKIP** (`bench/results/pcie_x16/verify_gpu.txt`). Con số này gồm cả hai bản mở rộng `gpu_v1_opt` và `gpu_v2_opt`: chúng chạy toàn bộ T01–T13 giống V1/V2, cộng thêm T14 (chunk rất nhỏ). Trước khi có các bản -opt, máy x4 cho 130/130 PASS. Bản CPU-only cho 43 PASS, 0 FAIL, 189 SKIP; các case GPU SKIP kèm lý do "built with KNN_ENABLE_CUDA=OFF".
 
-| ID | Input | Expected | cpu | gpu_v1 | gpu_v2 (và gpu_v2_opt) |
+| ID | Input | Expected | cpu | gpu_v1 (và _opt) | gpu_v2 (và _opt) |
 |---|---|---|---|---|---|
 | T00 | kết quả sai cố ý (6 loại) | checker bắt được hết | PASS | — | — |
 | T01 | N5 D2, k=2 và k=5 | ID 0,1 với d² = 1; thứ tự đầy đủ 0,1,4,3,2 | PASS | PASS | PASS |
@@ -30,7 +30,7 @@ Chạy `knn_bench --verify --seed 42` trên RTX 3060 cho kết quả **181 PASS,
 | T11 | k = 1/5/10/16/20/32, N tới 100k, 65537 | khớp chính xác oracle (dữ liệu grid) | PASS | PASS | PASS |
 | T12 | k = 0, −1, N+1; k = 33 | throw lỗi; riêng k=33 thì GPU từ chối, CPU chấp nhận | PASS | PASS | PASS |
 | T13 | sai shape, N/D = 0, INT_MAX, NaN, ±Inf | throw lỗi rõ ràng | PASS | PASS | PASS |
-| T14 | V2-opt với chunk 4 B / 448 B / 4 KiB; NaN nằm ở chunk cuối | khớp chính xác oracle; NaN bị từ chối, lần gọi sau vẫn đúng | — | — | PASS (`gpu_v2_opt`) |
+| T14 | V1-opt/V2-opt với chunk 4 B / 448 B / 4 KiB; NaN nằm ở chunk cuối | khớp chính xác oracle; NaN bị từ chối, lần gọi sau vẫn đúng | — | PASS (`gpu_v1_opt`) | PASS (`gpu_v2_opt`) |
 | GD | `gpu_compute_distances` với N = 1/5/257/1003/10000 | sai lệch ≤ tolerance, lớn nhất 6.2e-6 | — | PASS | — |
 
 Oracle được viết độc lập: tính khoảng cách float rồi `std::sort` toàn bộ. Expected không bao giờ lấy từ output GPU. Dữ liệu `grid` có tọa độ thuộc {-1,-0.5,0,0.5,1}, nên mọi khoảng cách đều là bội của 0.25 và tính chính xác trong float32. Nhờ vậy có thể so khớp chính xác ID và thứ tự tie-break qua nhiều tầng.
@@ -69,22 +69,24 @@ Các biểu đồ: `bench/results/pcie_x4/fig_latency.png`, `fig_speedup.png`, `
 
 V0 là baseline chạy 1 luồng. GPU chỉ hỗ trợ k ≤ 32. Mỗi lần gọi chỉ xử lý 1 query và copy lại X. CPU và GPU không khớp nhau đến từng bit (do FMA). Số liệu chỉ đúng cho hai máy đã đo, và kết luận phụ thuộc mạnh vào đường truyền PCIe (xem mục 9).
 
-## 9. Cùng code trên máy PCIe x16 (+ bản mở rộng V2-opt)
+## 9. Cùng code trên máy PCIe x16 (+ bản mở rộng V1-opt, V2-opt)
 
 Dữ liệu ở `bench/results/pcie_x16/`. Cấu hình chạy giống mục 5: 3 lần warm-up, 20 lần lặp, lấy median, mọi lần chạy đều `verified=yes`.
 
-| Workload | V0 CPU | V1 | V2 | *V2-opt (mở rộng)* | Speedup V1 | **Speedup V2** | *Speedup V2-opt* |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| 10k × 32, k=10 | 0.138 | 0.303 | 0.297 | 0.161 | 0.45× | **0.46×** | 0.85× |
-| 100k × 64, k=10 | 3.48 | 2.59 | 2.12 | 1.51 | 1.35× | **1.64×** | 2.30× |
-| 1M × 128, k=10 | 85.9 | 65.5 | 55.6 | 30.9 | 1.31× | **1.55×** | 2.78× |
-| 100k × 128, k=1 | 8.40 | 6.16 | 5.32 | 3.21 | 1.36× | 1.58× | 2.62× |
-| 100k × 128, k=5 | 8.08 | 5.97 | 5.15 | 3.19 | 1.35× | 1.57× | 2.53× |
-| 100k × 128, k=10 | 8.06 | 5.95 | 5.15 | 3.22 | 1.35× | 1.56× | 2.50× |
-| 100k × 128, k=16 | 8.07 | 5.96 | 5.19 | 3.23 | 1.35× | 1.55× | 2.50× |
+| Workload | V0 CPU | V1 | V2 | *V1-opt* | *V2-opt* | Speedup V1 | **Speedup V2** | *Speedup V1-opt* | *Speedup V2-opt* |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 10k × 32, k=10 | 0.136 | 0.305 | 0.308 | 0.174 | 0.159 | 0.45× | **0.44×** | 0.78× | 0.86× |
+| 100k × 64, k=10 | 3.48 | 2.62 | 2.38 | 1.99 | 1.53 | 1.33× | **1.46×** | 1.75× | 2.28× |
+| 1M × 128, k=10 | 86.1 | 65.0 | 57.5 | 40.4 | 30.9 | 1.32× | **1.50×** | 2.13× | 2.79× |
+| 100k × 128, k=1 | 8.45 | 6.16 | 5.43 | 3.91 | 3.20 | 1.37× | 1.56× | 2.16× | 2.64× |
+| 100k × 128, k=5 | 8.11 | 5.91 | 5.42 | 3.91 | 3.18 | 1.37× | 1.50× | 2.07× | 2.55× |
+| 100k × 128, k=10 | 8.13 | 5.91 | 5.46 | 3.90 | 3.22 | 1.38× | 1.49× | 2.09× | 2.53× |
+| 100k × 128, k=16 | 8.11 | 5.93 | 5.47 | 3.91 | 3.24 | 1.37× | 1.48× | 2.07× | 2.51× |
 
-- Thời gian của V0 gần như trùng giữa hai máy (85.6 và 85.9 ms ở 1M), xác nhận rằng CPU là như nhau. Toàn bộ khác biệt nằm ở H2D: 179 ms trên x4 so với 33.4 ms trên x16 cho 512 MB.
-- Trên máy x16, V2 theo spec **nhanh hơn CPU** ở 100k và 1M, khoảng 1.55–1.64×. V2 vẫn nhanh hơn V1 vì top-k trên GPU (0.31 ms) nhanh hơn top-k trên CPU (8.9 ms), và V2 chỉ D2H k kết quả thay vì N distances.
+(`*` = mở rộng ngoài spec. Bảng sinh tự động bằng `scripts/make_table.py`, xem `bench/results/comparison.md`.)
+
+- Thời gian của V0 gần như trùng giữa hai máy (85.6 và 86.1 ms ở 1M), xác nhận rằng CPU là như nhau. Toàn bộ khác biệt nằm ở H2D: 179 ms trên x4 so với 33.4 ms trên x16 cho 512 MB.
+- Trên máy x16, V1 và V2 theo spec đều **nhanh hơn CPU** ở 100k và 1M: V1 đạt 1.32–1.38×, V2 đạt 1.46–1.56×. V2 nhanh hơn V1 vì top-k trên GPU (0.31 ms) nhanh hơn top-k trên CPU (9.0 ms), và V2 chỉ D2H k kết quả thay vì N distances. Ở 10k thì V1 ≈ V2, vì top-k trên 10k phần tử chỉ mất 0.02 ms.
 - Workload 10k vẫn thua CPU ở mọi bản GPU, vì chi phí cố định mỗi lần gọi đã lớn hơn 0.14 ms.
-- V2-opt là phần mở rộng (xem `report/gpu_section.md` §9), đạt 2.3–2.8× ở N ≥ 100k. Speedup chính thức theo spec vẫn là cột **V2**.
+- V1-opt và V2-opt là phần mở rộng (xem `report/gpu_section.md` §9), đạt lần lượt 1.75–2.16× và 2.28–2.79× ở N ≥ 100k. Thứ tự V1-opt < V2-opt giữ nguyên như V1 < V2, nên kết luận "chọn top-k trên GPU có lợi" vẫn đúng sau khi đã tối ưu phần truyền dữ liệu. Speedup chính thức theo spec vẫn là cột **V2**.
 - Biểu đồ: `bench/results/pcie_x16/fig_latency.png`, `fig_speedup.png`, `fig_breakdown_v2.png`.

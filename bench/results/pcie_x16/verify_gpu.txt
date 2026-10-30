@@ -3,187 +3,238 @@ GPU: NVIDIA GeForce RTX 3060 (CC 8.6, 11.6 GiB, 28 SMs) | CUDA driver API 13.2 |
 [PASS] T00  checker    N=5       D=2    k=3   seed=fixture  checker rejects wrong outputs
 [PASS] T01  cpu        N=5       D=2    k=2   seed=fixture  manual 5-point example
 [PASS] T01  gpu_v1     N=5       D=2    k=2   seed=fixture  manual 5-point example
+[PASS] T01  gpu_v1_opt N=5       D=2    k=2   seed=fixture  manual 5-point example
 [PASS] T01  gpu_v2     N=5       D=2    k=2   seed=fixture  manual 5-point example
 [PASS] T01  gpu_v2_opt N=5       D=2    k=2   seed=fixture  manual 5-point example
 [PASS] T01  cpu        N=5       D=2    k=5   seed=fixture  manual 5-point example, full order
 [PASS] T01  gpu_v1     N=5       D=2    k=5   seed=fixture  manual 5-point example, full order
+[PASS] T01  gpu_v1_opt N=5       D=2    k=5   seed=fixture  manual 5-point example, full order
 [PASS] T01  gpu_v2     N=5       D=2    k=5   seed=fixture  manual 5-point example, full order
 [PASS] T01  gpu_v2_opt N=5       D=2    k=5   seed=fixture  manual 5-point example, full order
 [PASS] T02  cpu        N=1       D=1    k=1   seed=fixture  single point
 [PASS] T02  gpu_v1     N=1       D=1    k=1   seed=fixture  single point
+[PASS] T02  gpu_v1_opt N=1       D=1    k=1   seed=fixture  single point
 [PASS] T02  gpu_v2     N=1       D=1    k=1   seed=fixture  single point
 [PASS] T02  gpu_v2_opt N=1       D=1    k=1   seed=fixture  single point
 [PASS] T03  cpu        N=20      D=4    k=20  seed=fixture  k = N = 20, all ids sorted
 [PASS] T03  gpu_v1     N=20      D=4    k=20  seed=fixture  k = N = 20, all ids sorted
+[PASS] T03  gpu_v1_opt N=20      D=4    k=20  seed=fixture  k = N = 20, all ids sorted
 [PASS] T03  gpu_v2     N=20      D=4    k=20  seed=fixture  k = N = 20, all ids sorted
 [PASS] T03  gpu_v2_opt N=20      D=4    k=20  seed=fixture  k = N = 20, all ids sorted
 [PASS] T04  cpu        N=10000   D=32   k=1   seed=42       global min (planted row 7777 == q)
 [PASS] T04  gpu_v1     N=10000   D=32   k=1   seed=42       global min (planted row 7777 == q)
+[PASS] T04  gpu_v1_opt N=10000   D=32   k=1   seed=42       global min (planted row 7777 == q)
 [PASS] T04  gpu_v2     N=10000   D=32   k=1   seed=42       global min (planted row 7777 == q)
 [PASS] T04  gpu_v2_opt N=10000   D=32   k=1   seed=42       global min (planted row 7777 == q)
 [PASS] T05  cpu        N=600     D=2    k=10  seed=fixture  equal distances -> smallest id first
 [PASS] T05  gpu_v1     N=600     D=2    k=10  seed=fixture  equal distances -> smallest id first
+[PASS] T05  gpu_v1_opt N=600     D=2    k=10  seed=fixture  equal distances -> smallest id first
 [PASS] T05  gpu_v2     N=600     D=2    k=10  seed=fixture  equal distances -> smallest id first
 [PASS] T05  gpu_v2_opt N=600     D=2    k=10  seed=fixture  equal distances -> smallest id first
 [PASS] T05  cpu        N=600     D=2    k=32  seed=fixture  equal distances -> smallest id first
 [PASS] T05  gpu_v1     N=600     D=2    k=32  seed=fixture  equal distances -> smallest id first
+[PASS] T05  gpu_v1_opt N=600     D=2    k=32  seed=fixture  equal distances -> smallest id first
 [PASS] T05  gpu_v2     N=600     D=2    k=32  seed=fixture  equal distances -> smallest id first
 [PASS] T05  gpu_v2_opt N=600     D=2    k=32  seed=fixture  equal distances -> smallest id first
 [PASS] T06  cpu        N=300     D=8    k=5   seed=42       duplicate vectors with different ids
 [PASS] T06  gpu_v1     N=300     D=8    k=5   seed=42       duplicate vectors with different ids
+[PASS] T06  gpu_v1_opt N=300     D=8    k=5   seed=42       duplicate vectors with different ids
 [PASS] T06  gpu_v2     N=300     D=8    k=5   seed=42       duplicate vectors with different ids
 [PASS] T06  gpu_v2_opt N=300     D=8    k=5   seed=42       duplicate vectors with different ids
 [PASS] T07  cpu        N=1000    D=8    k=16  seed=fixture  all zeros, q = 0
 [PASS] T07  gpu_v1     N=1000    D=8    k=16  seed=fixture  all zeros, q = 0
+[PASS] T07  gpu_v1_opt N=1000    D=8    k=16  seed=fixture  all zeros, q = 0
 [PASS] T07  gpu_v2     N=1000    D=8    k=16  seed=fixture  all zeros, q = 0
 [PASS] T07  gpu_v2_opt N=1000    D=8    k=16  seed=fixture  all zeros, q = 0
 [PASS] T07  cpu        N=1000    D=8    k=16  seed=fixture  all zeros, q = 0.5 (all d2 = 2)
 [PASS] T07  gpu_v1     N=1000    D=8    k=16  seed=fixture  all zeros, q = 0.5 (all d2 = 2)
+[PASS] T07  gpu_v1_opt N=1000    D=8    k=16  seed=fixture  all zeros, q = 0.5 (all d2 = 2)
 [PASS] T07  gpu_v2     N=1000    D=8    k=16  seed=fixture  all zeros, q = 0.5 (all d2 = 2)
 [PASS] T07  gpu_v2_opt N=1000    D=8    k=16  seed=fixture  all zeros, q = 0.5 (all d2 = 2)
 [PASS] T08  cpu        N=257     D=8    k=10  seed=42       N=257: last block has 1 live entry
 [PASS] T08  gpu_v1     N=257     D=8    k=10  seed=42       N=257: last block has 1 live entry
+[PASS] T08  gpu_v1_opt N=257     D=8    k=10  seed=42       N=257: last block has 1 live entry
 [PASS] T08  gpu_v2     N=257     D=8    k=10  seed=42       N=257: last block has 1 live entry
 [PASS] T08  gpu_v2_opt N=257     D=8    k=10  seed=42       N=257: last block has 1 live entry
 [PASS] T08  cpu        N=257     D=8    k=20  seed=42       N=257, k=20: last block has 1 live entry
 [PASS] T08  gpu_v1     N=257     D=8    k=20  seed=42       N=257, k=20: last block has 1 live entry
+[PASS] T08  gpu_v1_opt N=257     D=8    k=20  seed=42       N=257, k=20: last block has 1 live entry
 [PASS] T08  gpu_v2     N=257     D=8    k=20  seed=42       N=257, k=20: last block has 1 live entry
 [PASS] T08  gpu_v2_opt N=257     D=8    k=20  seed=42       N=257, k=20: last block has 1 live entry
 [PASS] T09  cpu        N=1003    D=16   k=10  seed=42       N=1003: partial last block (235 live)
 [PASS] T09  gpu_v1     N=1003    D=16   k=10  seed=42       N=1003: partial last block (235 live)
+[PASS] T09  gpu_v1_opt N=1003    D=16   k=10  seed=42       N=1003: partial last block (235 live)
 [PASS] T09  gpu_v2     N=1003    D=16   k=10  seed=42       N=1003: partial last block (235 live)
 [PASS] T09  gpu_v2_opt N=1003    D=16   k=10  seed=42       N=1003: partial last block (235 live)
 [PASS] T09  cpu        N=258     D=8    k=16  seed=42       N=258: last block has 2 live entries
 [PASS] T09  gpu_v1     N=258     D=8    k=16  seed=42       N=258: last block has 2 live entries
+[PASS] T09  gpu_v1_opt N=258     D=8    k=16  seed=42       N=258: last block has 2 live entries
 [PASS] T09  gpu_v2     N=258     D=8    k=16  seed=42       N=258: last block has 2 live entries
 [PASS] T09  gpu_v2_opt N=258     D=8    k=16  seed=42       N=258: last block has 2 live entries
 [PASS] T10  cpu        N=10000   D=32   k=10  seed=42       random uniform float32
 [PASS] T10  gpu_v1     N=10000   D=32   k=10  seed=42       random uniform float32
+[PASS] T10  gpu_v1_opt N=10000   D=32   k=10  seed=42       random uniform float32
 [PASS] T10  gpu_v2     N=10000   D=32   k=10  seed=42       random uniform float32
 [PASS] T10  gpu_v2_opt N=10000   D=32   k=10  seed=42       random uniform float32
 [PASS] T10  cpu        N=100000  D=64   k=10  seed=42       random uniform float32
 [PASS] T10  gpu_v1     N=100000  D=64   k=10  seed=42       random uniform float32
+[PASS] T10  gpu_v1_opt N=100000  D=64   k=10  seed=42       random uniform float32
 [PASS] T10  gpu_v2     N=100000  D=64   k=10  seed=42       random uniform float32
 [PASS] T10  gpu_v2_opt N=100000  D=64   k=10  seed=42       random uniform float32
 [PASS] T11  cpu        N=100000  D=16   k=1   seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v1     N=100000  D=16   k=1   seed=42       k sweep / multi-stage (exact grid data)
+[PASS] T11  gpu_v1_opt N=100000  D=16   k=1   seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v2     N=100000  D=16   k=1   seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v2_opt N=100000  D=16   k=1   seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  cpu        N=100000  D=16   k=5   seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v1     N=100000  D=16   k=5   seed=42       k sweep / multi-stage (exact grid data)
+[PASS] T11  gpu_v1_opt N=100000  D=16   k=5   seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v2     N=100000  D=16   k=5   seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v2_opt N=100000  D=16   k=5   seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  cpu        N=100000  D=16   k=10  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v1     N=100000  D=16   k=10  seed=42       k sweep / multi-stage (exact grid data)
+[PASS] T11  gpu_v1_opt N=100000  D=16   k=10  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v2     N=100000  D=16   k=10  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v2_opt N=100000  D=16   k=10  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  cpu        N=100000  D=16   k=16  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v1     N=100000  D=16   k=16  seed=42       k sweep / multi-stage (exact grid data)
+[PASS] T11  gpu_v1_opt N=100000  D=16   k=16  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v2     N=100000  D=16   k=16  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v2_opt N=100000  D=16   k=16  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  cpu        N=100000  D=16   k=20  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v1     N=100000  D=16   k=20  seed=42       k sweep / multi-stage (exact grid data)
+[PASS] T11  gpu_v1_opt N=100000  D=16   k=20  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v2     N=100000  D=16   k=20  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v2_opt N=100000  D=16   k=20  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  cpu        N=100000  D=16   k=32  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v1     N=100000  D=16   k=32  seed=42       k sweep / multi-stage (exact grid data)
+[PASS] T11  gpu_v1_opt N=100000  D=16   k=32  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v2     N=100000  D=16   k=32  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v2_opt N=100000  D=16   k=32  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  cpu        N=1000    D=16   k=10  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v1     N=1000    D=16   k=10  seed=42       k sweep / multi-stage (exact grid data)
+[PASS] T11  gpu_v1_opt N=1000    D=16   k=10  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v2     N=1000    D=16   k=10  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v2_opt N=1000    D=16   k=10  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  cpu        N=10000   D=16   k=1   seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v1     N=10000   D=16   k=1   seed=42       k sweep / multi-stage (exact grid data)
+[PASS] T11  gpu_v1_opt N=10000   D=16   k=1   seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v2     N=10000   D=16   k=1   seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v2_opt N=10000   D=16   k=1   seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  cpu        N=10000   D=16   k=16  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v1     N=10000   D=16   k=16  seed=42       k sweep / multi-stage (exact grid data)
+[PASS] T11  gpu_v1_opt N=10000   D=16   k=16  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v2     N=10000   D=16   k=16  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v2_opt N=10000   D=16   k=16  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  cpu        N=256     D=16   k=32  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v1     N=256     D=16   k=32  seed=42       k sweep / multi-stage (exact grid data)
+[PASS] T11  gpu_v1_opt N=256     D=16   k=32  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v2     N=256     D=16   k=32  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v2_opt N=256     D=16   k=32  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  cpu        N=300     D=16   k=32  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v1     N=300     D=16   k=32  seed=42       k sweep / multi-stage (exact grid data)
+[PASS] T11  gpu_v1_opt N=300     D=16   k=32  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v2     N=300     D=16   k=32  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v2_opt N=300     D=16   k=32  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  cpu        N=65536   D=16   k=10  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v1     N=65536   D=16   k=10  seed=42       k sweep / multi-stage (exact grid data)
+[PASS] T11  gpu_v1_opt N=65536   D=16   k=10  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v2     N=65536   D=16   k=10  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v2_opt N=65536   D=16   k=10  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  cpu        N=65537   D=16   k=32  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v1     N=65537   D=16   k=32  seed=42       k sweep / multi-stage (exact grid data)
+[PASS] T11  gpu_v1_opt N=65537   D=16   k=32  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v2     N=65537   D=16   k=32  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T11  gpu_v2_opt N=65537   D=16   k=32  seed=42       k sweep / multi-stage (exact grid data)
 [PASS] T12  cpu        N=100     D=4    k=0   seed=fixture  invalid k rejected
 [PASS] T12  gpu_v1     N=100     D=4    k=0   seed=fixture  invalid k rejected
+[PASS] T12  gpu_v1_opt N=100     D=4    k=0   seed=fixture  invalid k rejected
 [PASS] T12  gpu_v2     N=100     D=4    k=0   seed=fixture  invalid k rejected
 [PASS] T12  gpu_v2_opt N=100     D=4    k=0   seed=fixture  invalid k rejected
 [PASS] T12  cpu        N=100     D=4    k=-1  seed=fixture  invalid k rejected
 [PASS] T12  gpu_v1     N=100     D=4    k=-1  seed=fixture  invalid k rejected
+[PASS] T12  gpu_v1_opt N=100     D=4    k=-1  seed=fixture  invalid k rejected
 [PASS] T12  gpu_v2     N=100     D=4    k=-1  seed=fixture  invalid k rejected
 [PASS] T12  gpu_v2_opt N=100     D=4    k=-1  seed=fixture  invalid k rejected
 [PASS] T12  cpu        N=100     D=4    k=101 seed=fixture  invalid k rejected
 [PASS] T12  gpu_v1     N=100     D=4    k=101 seed=fixture  invalid k rejected
+[PASS] T12  gpu_v1_opt N=100     D=4    k=101 seed=fixture  invalid k rejected
 [PASS] T12  gpu_v2     N=100     D=4    k=101 seed=fixture  invalid k rejected
 [PASS] T12  gpu_v2_opt N=100     D=4    k=101 seed=fixture  invalid k rejected
 [PASS] T12  cpu        N=100     D=4    k=33  seed=fixture  k=33: GPU rejects, CPU accepts
 [PASS] T12  gpu_v1     N=100     D=4    k=33  seed=fixture  k=33: GPU rejects, CPU accepts
+[PASS] T12  gpu_v1_opt N=100     D=4    k=33  seed=fixture  k=33: GPU rejects, CPU accepts
 [PASS] T12  gpu_v2     N=100     D=4    k=33  seed=fixture  k=33: GPU rejects, CPU accepts
 [PASS] T12  gpu_v2_opt N=100     D=4    k=33  seed=fixture  k=33: GPU rejects, CPU accepts
 [PASS] T12  cpu        N=3       D=0    k=0   seed=fixture  select_topk_cpu rejects k=0, k>size, empty
 [PASS] T13  cpu        N=10      D=3    k=2   seed=fixture  X too short
 [PASS] T13  gpu_v1     N=10      D=3    k=2   seed=fixture  X too short
+[PASS] T13  gpu_v1_opt N=10      D=3    k=2   seed=fixture  X too short
 [PASS] T13  gpu_v2     N=10      D=3    k=2   seed=fixture  X too short
 [PASS] T13  gpu_v2_opt N=10      D=3    k=2   seed=fixture  X too short
 [PASS] T13  cpu        N=10      D=3    k=2   seed=fixture  q wrong length
 [PASS] T13  gpu_v1     N=10      D=3    k=2   seed=fixture  q wrong length
+[PASS] T13  gpu_v1_opt N=10      D=3    k=2   seed=fixture  q wrong length
 [PASS] T13  gpu_v2     N=10      D=3    k=2   seed=fixture  q wrong length
 [PASS] T13  gpu_v2_opt N=10      D=3    k=2   seed=fixture  q wrong length
 [PASS] T13  cpu        N=0       D=3    k=2   seed=fixture  N = 0
 [PASS] T13  gpu_v1     N=0       D=3    k=2   seed=fixture  N = 0
+[PASS] T13  gpu_v1_opt N=0       D=3    k=2   seed=fixture  N = 0
 [PASS] T13  gpu_v2     N=0       D=3    k=2   seed=fixture  N = 0
 [PASS] T13  gpu_v2_opt N=0       D=3    k=2   seed=fixture  N = 0
 [PASS] T13  cpu        N=10      D=0    k=2   seed=fixture  D = 0
 [PASS] T13  gpu_v1     N=10      D=0    k=2   seed=fixture  D = 0
+[PASS] T13  gpu_v1_opt N=10      D=0    k=2   seed=fixture  D = 0
 [PASS] T13  gpu_v2     N=10      D=0    k=2   seed=fixture  D = 0
 [PASS] T13  gpu_v2_opt N=10      D=0    k=2   seed=fixture  D = 0
 [PASS] T13  cpu        N=2147483647 D=2147483647 k=2   seed=fixture  N, D = INT_MAX (size overflow / mismatch)
 [PASS] T13  gpu_v1     N=2147483647 D=2147483647 k=2   seed=fixture  N, D = INT_MAX (size overflow / mismatch)
+[PASS] T13  gpu_v1_opt N=2147483647 D=2147483647 k=2   seed=fixture  N, D = INT_MAX (size overflow / mismatch)
 [PASS] T13  gpu_v2     N=2147483647 D=2147483647 k=2   seed=fixture  N, D = INT_MAX (size overflow / mismatch)
 [PASS] T13  gpu_v2_opt N=2147483647 D=2147483647 k=2   seed=fixture  N, D = INT_MAX (size overflow / mismatch)
 [PASS] T13  cpu        N=10      D=3    k=2   seed=fixture  NaN in X
 [PASS] T13  gpu_v1     N=10      D=3    k=2   seed=fixture  NaN in X
+[PASS] T13  gpu_v1_opt N=10      D=3    k=2   seed=fixture  NaN in X
 [PASS] T13  gpu_v2     N=10      D=3    k=2   seed=fixture  NaN in X
 [PASS] T13  gpu_v2_opt N=10      D=3    k=2   seed=fixture  NaN in X
 [PASS] T13  cpu        N=10      D=3    k=2   seed=fixture  -Inf in X
 [PASS] T13  gpu_v1     N=10      D=3    k=2   seed=fixture  -Inf in X
+[PASS] T13  gpu_v1_opt N=10      D=3    k=2   seed=fixture  -Inf in X
 [PASS] T13  gpu_v2     N=10      D=3    k=2   seed=fixture  -Inf in X
 [PASS] T13  gpu_v2_opt N=10      D=3    k=2   seed=fixture  -Inf in X
 [PASS] T13  cpu        N=10      D=3    k=2   seed=fixture  Inf in q
 [PASS] T13  gpu_v1     N=10      D=3    k=2   seed=fixture  Inf in q
+[PASS] T13  gpu_v1_opt N=10      D=3    k=2   seed=fixture  Inf in q
 [PASS] T13  gpu_v2     N=10      D=3    k=2   seed=fixture  Inf in q
 [PASS] T13  gpu_v2_opt N=10      D=3    k=2   seed=fixture  Inf in q
-[PASS] T14  gpu_v2_opt N=10007   D=16   k=10  seed=4B       V2-opt chunked pipeline (tiny chunks)
-[PASS] T14  gpu_v2_opt N=10007   D=16   k=10  seed=448B     V2-opt chunked pipeline (tiny chunks)
-[PASS] T14  gpu_v2_opt N=10007   D=16   k=10  seed=4096B    V2-opt chunked pipeline (tiny chunks)
-[PASS] T14  gpu_v2_opt N=3001    D=8    k=32  seed=4B       V2-opt chunked pipeline (tiny chunks)
-[PASS] T14  gpu_v2_opt N=3001    D=8    k=32  seed=448B     V2-opt chunked pipeline (tiny chunks)
-[PASS] T14  gpu_v2_opt N=3001    D=8    k=32  seed=4096B    V2-opt chunked pipeline (tiny chunks)
-[PASS] T14  gpu_v2_opt N=257     D=3    k=5   seed=4B       V2-opt chunked pipeline (tiny chunks)
-[PASS] T14  gpu_v2_opt N=257     D=3    k=5   seed=448B     V2-opt chunked pipeline (tiny chunks)
-[PASS] T14  gpu_v2_opt N=257     D=3    k=5   seed=4096B    V2-opt chunked pipeline (tiny chunks)
-[PASS] T14  gpu_v2_opt N=5000    D=8    k=4   seed=1KiB     V2-opt rejects NaN in a late chunk, then still works
-       note: max |gpu - exact| = 2.65e-09; h2d 0.0042 ms, kernel 0.0051 ms, d2h 0.0084 ms
+[PASS] T14  gpu_v1_opt N=10007   D=16   k=10  seed=4B       opt chunked pipeline (tiny chunks)
+[PASS] T14  gpu_v1_opt N=10007   D=16   k=10  seed=448B     opt chunked pipeline (tiny chunks)
+[PASS] T14  gpu_v1_opt N=10007   D=16   k=10  seed=4096B    opt chunked pipeline (tiny chunks)
+[PASS] T14  gpu_v1_opt N=3001    D=8    k=32  seed=4B       opt chunked pipeline (tiny chunks)
+[PASS] T14  gpu_v1_opt N=3001    D=8    k=32  seed=448B     opt chunked pipeline (tiny chunks)
+[PASS] T14  gpu_v1_opt N=3001    D=8    k=32  seed=4096B    opt chunked pipeline (tiny chunks)
+[PASS] T14  gpu_v1_opt N=257     D=3    k=5   seed=4B       opt chunked pipeline (tiny chunks)
+[PASS] T14  gpu_v1_opt N=257     D=3    k=5   seed=448B     opt chunked pipeline (tiny chunks)
+[PASS] T14  gpu_v1_opt N=257     D=3    k=5   seed=4096B    opt chunked pipeline (tiny chunks)
+[PASS] T14  gpu_v1_opt N=5000    D=8    k=4   seed=1KiB     opt rejects NaN in a late chunk, then still works
+[PASS] T14  gpu_v2_opt N=10007   D=16   k=10  seed=4B       opt chunked pipeline (tiny chunks)
+[PASS] T14  gpu_v2_opt N=10007   D=16   k=10  seed=448B     opt chunked pipeline (tiny chunks)
+[PASS] T14  gpu_v2_opt N=10007   D=16   k=10  seed=4096B    opt chunked pipeline (tiny chunks)
+[PASS] T14  gpu_v2_opt N=3001    D=8    k=32  seed=4B       opt chunked pipeline (tiny chunks)
+[PASS] T14  gpu_v2_opt N=3001    D=8    k=32  seed=448B     opt chunked pipeline (tiny chunks)
+[PASS] T14  gpu_v2_opt N=3001    D=8    k=32  seed=4096B    opt chunked pipeline (tiny chunks)
+[PASS] T14  gpu_v2_opt N=257     D=3    k=5   seed=4B       opt chunked pipeline (tiny chunks)
+[PASS] T14  gpu_v2_opt N=257     D=3    k=5   seed=448B     opt chunked pipeline (tiny chunks)
+[PASS] T14  gpu_v2_opt N=257     D=3    k=5   seed=4096B    opt chunked pipeline (tiny chunks)
+[PASS] T14  gpu_v2_opt N=5000    D=8    k=4   seed=1KiB     opt rejects NaN in a late chunk, then still works
+       note: max |gpu - exact| = 2.65e-09; h2d 0.0051 ms, kernel 0.0041 ms, d2h 0.0082 ms
 [PASS] GD   gpu        N=1       D=1    k=0   seed=42       gpu_compute_distances vs CPU distances
-       note: max |gpu - exact| = 0; h2d 0.0048 ms, kernel 0.0051 ms, d2h 0.0057 ms
+       note: max |gpu - exact| = 0; h2d 0.0054 ms, kernel 0.0041 ms, d2h 0.0055 ms
 [PASS] GD   gpu        N=5       D=2    k=0   seed=42       gpu_compute_distances vs CPU distances
-       note: max |gpu - exact| = 8.72e-07; h2d 0.0053 ms, kernel 0.0051 ms, d2h 0.0066 ms
+       note: max |gpu - exact| = 8.72e-07; h2d 0.0060 ms, kernel 0.0041 ms, d2h 0.0060 ms
 [PASS] GD   gpu        N=257     D=8    k=0   seed=42       gpu_compute_distances vs CPU distances
-       note: max |gpu - exact| = 4.33e-06; h2d 0.0111 ms, kernel 0.0051 ms, d2h 0.0114 ms
+       note: max |gpu - exact| = 4.33e-06; h2d 0.0112 ms, kernel 0.0041 ms, d2h 0.0111 ms
 [PASS] GD   gpu        N=1003    D=16   k=0   seed=42       gpu_compute_distances vs CPU distances
-       note: max |gpu - exact| = 6.18e-06; h2d 0.0967 ms, kernel 0.0133 ms, d2h 0.0148 ms
+       note: max |gpu - exact| = 6.18e-06; h2d 0.0997 ms, kernel 0.0133 ms, d2h 0.0150 ms
 [PASS] GD   gpu        N=10000   D=32   k=0   seed=42       gpu_compute_distances vs CPU distances
-== summary: 181 PASS, 0 FAIL, 0 SKIP ==
+== summary: 232 PASS, 0 FAIL, 0 SKIP ==

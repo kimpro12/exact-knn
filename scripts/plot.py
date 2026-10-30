@@ -20,15 +20,18 @@ import pandas as pd  # noqa: E402
 
 REQUIRED = ["mode", "N", "D", "k", "seed", "repeat", "run_index", "end_to_end_ms", "h2d_ms",
             "distance_ms", "topk_ms", "d2h_ms", "verified", "gpu_name", "notes"]
-MODES = ["cpu", "gpu_v1", "gpu_v2", "gpu_v2_opt"]
-LABEL = {"cpu": "V0 CPU", "gpu_v1": "V1 GPU dist + CPU top-k", "gpu_v2": "V2 full GPU",
+# Spec modes first, then the extensions (also hatched, as a secondary non-color cue).
+MODES = ["cpu", "gpu_v1", "gpu_v2", "gpu_v1_opt", "gpu_v2_opt"]
+LABEL = {"cpu": "V0 CPU", "gpu_v1": "V1 GPU dist + CPU top-k", "gpu_v1_opt": "V1-opt (extension)",
+         "gpu_v2": "V2 full GPU",
          "gpu_v2_opt": "V2-opt (extension)"}
-TICK = {"cpu": "V0\nCPU", "gpu_v1": "V1\nGPU+CPU", "gpu_v2": "V2\nfull GPU", "gpu_v2_opt": "V2-opt\n(ext.)"}
+TICK = {"cpu": "V0\nCPU", "gpu_v1": "V1\nGPU+CPU", "gpu_v1_opt": "V1-opt\n(ext.)", "gpu_v2": "V2\nfull GPU", "gpu_v2_opt": "V2-opt\n(ext.)"}
 
 # Reference categorical palette (light mode), fixed slot order; validated with the
 # dataviz validator. Low-contrast slots are always direct-labeled.
 SURFACE, TEXT, TEXT2, GRID = "#fcfcfb", "#0b0b0b", "#52514e", "#e4e3df"
-COLOR = {"cpu": "#2a78d6", "gpu_v1": "#eb6834", "gpu_v2": "#1baf7a", "gpu_v2_opt": "#eda100"}
+# Color follows the mode (entity), never its position; V1-opt takes slot 5 (magenta).
+COLOR = {"cpu": "#2a78d6", "gpu_v1": "#eb6834", "gpu_v1_opt": "#e87ba4", "gpu_v2": "#1baf7a", "gpu_v2_opt": "#eda100"}
 PARTS = [("h2d_ms", "H2D copy X,q", "#2a78d6"), ("distance_ms", "distance kernel", "#eb6834"),
          ("topk_ms", "top-k kernels", "#1baf7a"), ("d2h_ms", "D2H k results", "#eda100"),
          ("host_ms", "host: validate, alloc, launch", "#e87ba4")]
@@ -44,8 +47,12 @@ def style(ax):
     ax.set_axisbelow(True)
 
 
-def column(ax, x, h, width, color):
-    ax.bar(x, h, width, color=color, linewidth=0)
+def hatch_for(mode):
+    return "///" if mode.endswith("_opt") else None
+
+
+def column(ax, x, h, width, color, hatch=None):
+    ax.bar(x, h, width, color=color, linewidth=0, hatch=hatch, edgecolor=SURFACE)
 
 
 def fmt_ms(v):
@@ -111,7 +118,7 @@ def main():
         for i, (m, v) in enumerate(zip(modes, vals)):
             if v is None:
                 continue
-            column(ax, i, v["end_to_end_ms"], 0.5, COLOR[m])
+            column(ax, i, v["end_to_end_ms"], 0.5, COLOR[m], hatch_for(m))
             ax.text(i, v["end_to_end_ms"] + top * 0.02, fmt_ms(v["end_to_end_ms"]), ha="center", va="bottom",
                     color=TEXT, fontsize=9)
         ax.set_xticks(range(len(modes)), [TICK[m] for m in modes])
@@ -124,7 +131,7 @@ def main():
     plt.close(fig)
 
     # 2) Speedup vs CPU (end-to-end medians).
-    fig, ax = plt.subplots(figsize=(7.5, 4.2))
+    fig, ax = plt.subplots(figsize=(8.5, 4.6))
     style(ax)
     w = 0.6 / len(gpu_modes)
     ymax = 0
@@ -137,17 +144,18 @@ def main():
             s = c["end_to_end_ms"] / v["end_to_end_ms"]
             ymax = max(ymax, s)
             x = j + (i - (len(gpu_modes) - 1) / 2) * (w + 0.03)
-            column(ax, x, s, w, COLOR[m])
+            column(ax, x, s, w, COLOR[m], hatch_for(m))
             ax.text(x, s + 0.02, f"{s:.2f}x", ha="center", va="bottom", color=TEXT, fontsize=9)
     ax.axhline(1.0, color=TEXT2, linewidth=1)
     ax.text(-0.45, 1.02, "1x = same as CPU", ha="left", va="bottom", color=TEXT2, fontsize=8)
     ax.set_xticks(range(len(rows)), [f"N={n:,}\nD={d}, k={k}" for n, d, k in rows])
-    ax.set_ylim(0, max(1.5, ymax * 1.3))
+    ax.set_ylim(0, max(1.5, ymax * 1.4))
     ax.set_ylabel("Speedup vs CPU (x)")
     ax.set_title("Speedup vs CPU (median CPU / median mode, end-to-end) - higher is better",
                  color=TEXT, fontsize=10, loc="left")
-    handles = [plt.Rectangle((0, 0), 1, 1, color=COLOR[m]) for m in gpu_modes]
-    ax.legend(handles, [LABEL[m] for m in gpu_modes], frameon=False, loc="upper left", ncol=len(gpu_modes),
+    handles = [plt.Rectangle((0, 0), 1, 1, facecolor=COLOR[m], hatch=hatch_for(m), edgecolor=SURFACE, linewidth=0)
+               for m in gpu_modes]
+    ax.legend(handles, [LABEL[m] for m in gpu_modes], frameon=False, loc="upper left", ncol=min(len(gpu_modes), 2),
               labelcolor=TEXT, fontsize=9)
     fig.tight_layout()
     fig.savefig(os.path.join(out, "fig_speedup.png"), dpi=150)
