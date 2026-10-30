@@ -13,9 +13,9 @@ Cho X gồm N vector float32 D chiều (row-major) và một truy vấn q, cần
 
 ## 3. Ma trận test và kết quả quan sát được
 
-Chạy `knn_bench --verify --seed 42` trên RTX 3060 cho kết quả **232 PASS, 0 FAIL, 0 SKIP** (`bench/results/pcie_x16/verify_gpu.txt`). Con số này gồm cả hai bản mở rộng `gpu_v1_opt` và `gpu_v2_opt`: chúng chạy toàn bộ T01–T13 giống V1/V2, cộng thêm T14 (chunk rất nhỏ). Trước khi có các bản -opt, máy x4 cho 130/130 PASS. Bản CPU-only cho 43 PASS, 0 FAIL, 189 SKIP; các case GPU SKIP kèm lý do "built with KNN_ENABLE_CUDA=OFF".
+Chạy `knn_bench --verify --seed 42` trên RTX 3060 cho kết quả **273 PASS, 0 FAIL, 0 SKIP** (`bench/results/pcie_x16/verify_gpu.txt`). Con số này gồm cả các bản mở rộng `cpu_mt`, `gpu_v1_opt` và `gpu_v2_opt`: chúng chạy toàn bộ T01–T13 giống V0/V1/V2; riêng hai bản -opt chạy thêm T14 (chunk rất nhỏ). Trước khi có các bản mở rộng, máy x4 cho 130/130 PASS. Bản CPU-only cho 84 PASS (V0 và CPU-MT), 0 FAIL, 189 SKIP; các case GPU SKIP kèm lý do "built with KNN_ENABLE_CUDA=OFF".
 
-| ID | Input | Expected | cpu | gpu_v1 (và _opt) | gpu_v2 (và _opt) |
+| ID | Input | Expected | cpu (và cpu_mt) | gpu_v1 (và _opt) | gpu_v2 (và _opt) |
 |---|---|---|---|---|---|
 | T00 | kết quả sai cố ý (6 loại) | checker bắt được hết | PASS | — | — |
 | T01 | N5 D2, k=2 và k=5 | ID 0,1 với d² = 1; thứ tự đầy đủ 0,1,4,3,2 | PASS | PASS | PASS |
@@ -69,24 +69,25 @@ Các biểu đồ: `bench/results/pcie_x4/fig_latency.png`, `fig_speedup.png`, `
 
 V0 là baseline chạy 1 luồng. GPU chỉ hỗ trợ k ≤ 32. Mỗi lần gọi chỉ xử lý 1 query và copy lại X. CPU và GPU không khớp nhau đến từng bit (do FMA). Số liệu chỉ đúng cho hai máy đã đo, và kết luận phụ thuộc mạnh vào đường truyền PCIe (xem mục 9).
 
-## 9. Cùng code trên máy PCIe x16 (+ bản mở rộng V1-opt, V2-opt)
+## 9. Cùng code trên máy PCIe x16 (+ bản mở rộng V1-opt, V2-opt, CPU-MT)
 
 Dữ liệu ở `bench/results/pcie_x16/`. Cấu hình chạy giống mục 5: 3 lần warm-up, 20 lần lặp, lấy median, mọi lần chạy đều `verified=yes`.
 
-| Workload | V0 CPU | V1 | V2 | *V1-opt* | *V2-opt* | Speedup V1 | **Speedup V2** | *Speedup V1-opt* | *Speedup V2-opt* |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 10k × 32, k=10 | 0.136 | 0.305 | 0.308 | 0.174 | 0.159 | 0.45× | **0.44×** | 0.78× | 0.86× |
-| 100k × 64, k=10 | 3.48 | 2.62 | 2.38 | 1.99 | 1.53 | 1.33× | **1.46×** | 1.75× | 2.28× |
-| 1M × 128, k=10 | 86.1 | 65.0 | 57.5 | 40.4 | 30.9 | 1.32× | **1.50×** | 2.13× | 2.79× |
-| 100k × 128, k=1 | 8.45 | 6.16 | 5.43 | 3.91 | 3.20 | 1.37× | 1.56× | 2.16× | 2.64× |
-| 100k × 128, k=5 | 8.11 | 5.91 | 5.42 | 3.91 | 3.18 | 1.37× | 1.50× | 2.07× | 2.55× |
-| 100k × 128, k=10 | 8.13 | 5.91 | 5.46 | 3.90 | 3.22 | 1.38× | 1.49× | 2.09× | 2.53× |
-| 100k × 128, k=16 | 8.11 | 5.93 | 5.47 | 3.91 | 3.24 | 1.37× | 1.48× | 2.07× | 2.51× |
+| Workload | V0 CPU | V1 | V2 | *V1-opt* | *V2-opt* | *CPU-MT* | Speedup V1 | **Speedup V2** | *Speedup V1-opt* | *Speedup V2-opt* | *Speedup CPU-MT* |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 10k × 32, k=10 | 0.150 | 0.294 | 0.294 | 0.172 | 0.157 | 0.093 | 0.51× | **0.51×** | 0.87× | 0.96× | 1.62× |
+| 100k × 64, k=10 | 3.70 | 2.61 | 2.12 | 1.97 | 1.53 | 0.875 | 1.42× | **1.74×** | 1.88× | 2.42× | 4.23× |
+| 1M × 128, k=10 | 88.5 | 65.3 | 55.5 | 40.0 | 30.6 | 16.8 | 1.35× | **1.59×** | 2.21× | 2.89× | 5.25× |
+| 100k × 128, k=1 | 8.53 | 6.00 | 5.25 | 3.92 | 3.18 | 1.69 | 1.42× | 1.63× | 2.18× | 2.68× | 5.06× |
+| 100k × 128, k=5 | 8.48 | 5.98 | 5.31 | 3.93 | 3.21 | 1.69 | 1.42× | 1.60× | 2.16× | 2.64× | 5.00× |
+| 100k × 128, k=10 | 8.52 | 5.99 | 5.30 | 3.93 | 3.24 | 1.70 | 1.42× | 1.61× | 2.17× | 2.63× | 5.00× |
+| 100k × 128, k=16 | 8.46 | 5.97 | 5.31 | 3.91 | 3.24 | 1.77 | 1.42× | 1.59× | 2.17× | 2.61× | 4.77× |
 
 (`*` = mở rộng ngoài spec. Bảng sinh tự động bằng `scripts/make_table.py`, xem `bench/results/comparison.md`.)
 
-- Thời gian của V0 gần như trùng giữa hai máy (85.6 và 86.1 ms ở 1M), xác nhận rằng CPU là như nhau. Toàn bộ khác biệt nằm ở H2D: 179 ms trên x4 so với 33.4 ms trên x16 cho 512 MB.
-- Trên máy x16, V1 và V2 theo spec đều **nhanh hơn CPU** ở 100k và 1M: V1 đạt 1.32–1.38×, V2 đạt 1.46–1.56×. V2 nhanh hơn V1 vì top-k trên GPU (0.31 ms) nhanh hơn top-k trên CPU (9.0 ms), và V2 chỉ D2H k kết quả thay vì N distances. Ở 10k thì V1 ≈ V2, vì top-k trên 10k phần tử chỉ mất 0.02 ms.
+- Thời gian của V0 gần như trùng giữa hai máy (85.6 và 88.5 ms ở 1M; dao động giữa các lần chạy khoảng ±3%), xác nhận rằng CPU là như nhau. Toàn bộ khác biệt nằm ở H2D: 179 ms trên x4 so với 33.4 ms trên x16 cho 512 MB.
+- Trên máy x16, V1 và V2 theo spec đều **nhanh hơn CPU** ở 100k và 1M: V1 đạt 1.35–1.42×, V2 đạt 1.59–1.74×. V2 nhanh hơn V1 vì top-k trên GPU (0.31 ms) nhanh hơn top-k trên CPU (9.05 ms), và V2 chỉ D2H k kết quả thay vì N distances. Ở 10k thì V1 ≈ V2, vì top-k trên 10k phần tử chỉ mất 0.02 ms.
 - Workload 10k vẫn thua CPU ở mọi bản GPU, vì chi phí cố định mỗi lần gọi đã lớn hơn 0.14 ms.
-- V1-opt và V2-opt là phần mở rộng (xem `report/gpu_section.md` §9), đạt lần lượt 1.75–2.16× và 2.28–2.79× ở N ≥ 100k. Thứ tự V1-opt < V2-opt giữ nguyên như V1 < V2, nên kết luận "chọn top-k trên GPU có lợi" vẫn đúng sau khi đã tối ưu phần truyền dữ liệu. Speedup chính thức theo spec vẫn là cột **V2**.
-- Biểu đồ: `bench/results/pcie_x16/fig_latency.png`, `fig_speedup.png`, `fig_breakdown_v2.png`.
+- V1-opt và V2-opt là phần mở rộng (xem `report/gpu_section.md` §9), đạt lần lượt 1.88–2.21× và 2.42–2.89× ở N ≥ 100k. Thứ tự V1-opt < V2-opt giữ nguyên như V1 < V2, nên kết luận "chọn top-k trên GPU có lợi" vẫn đúng sau khi đã tối ưu phần truyền dữ liệu. Speedup chính thức theo spec vẫn là cột **V2**.
+- **CPU đa luồng (CPU-MT, 12 luồng) nhanh hơn mọi bản GPU**: 4.2–5.3× so với V0 ở N ≥ 100k, và nhanh hơn V2-opt khoảng 1.8× ở 1M (16.8 so với 30.6 ms). Đây là kết quả cần nêu thẳng trong báo cáo. Speedup của V2 so với V0 là đúng theo định nghĩa của spec, nhưng không có nghĩa GPU nhanh hơn một CPU dùng hết các nhân. Với một query mỗi lần gọi, thời gian copy X qua PCIe đã lớn hơn toàn bộ thời gian của CPU-MT (xem `report/gpu_section.md` §11).
+- Biểu đồ: `bench/results/pcie_x16/fig_latency.png`, `fig_speedup.png`, `fig_breakdown_v2.png`, và timeline Nsight `bench/results/pcie_x16/nsys/fig_timeline.png`.

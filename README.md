@@ -1,6 +1,6 @@
 # GPU Exact kNN (CUDA): V0 CPU, V1 GPU + CPU, V2 full GPU
 
-Repo này tìm **k láng giềng gần nhất, chính xác (exact)** cho **một truy vấn** trên N vector float32 D chiều, dùng bình phương khoảng cách Euclid. Có ba phiên bản theo `specs/MASTER_SPEC.md`, cộng thêm hai bản mở rộng tối ưu:
+Repo này tìm **k láng giềng gần nhất, chính xác (exact)** cho **một truy vấn** trên N vector float32 D chiều, dùng bình phương khoảng cách Euclid. Có ba phiên bản theo `specs/MASTER_SPEC.md`, cộng thêm ba bản mở rộng (hai bản GPU tối ưu và một bản CPU đa luồng để làm mốc so sánh mạnh hơn):
 
 | Bản | Tính khoảng cách | Chọn Top-k | Dữ liệu GPU → CPU |
 |---|---|---|---|
@@ -9,6 +9,7 @@ Repo này tìm **k láng giềng gần nhất, chính xác (exact)** cho **một
 | **V2** `knn_gpu_v2` | GPU, mỗi thread 1 vector | GPU, Top-k theo block, nhiều tầng | chỉ **k** `Neighbor` |
 | *V1-opt* `knn::opt::knn_gpu_v1_opt` | giống V1 | giống V1 (CPU) | **N** distances |
 | *V2-opt* `knn::opt::knn_gpu_v2_opt` | giống V2 | giống V2 | chỉ **k** `Neighbor` |
+| *CPU-MT* `knn::opt::knn_cpu_mt` | CPU, mọi luồng phần cứng | top-k mỗi luồng rồi gộp | — |
 
 Public API nằm trong `include/knn_api.hpp`. File này đã freeze và được giữ nguyên đúng như spec.
 
@@ -41,6 +42,7 @@ cmake -S . -B build-cpu -DKNN_ENABLE_CUDA=OFF && cmake --build build-cpu -j
 
 ```bash
 ./build/knn_bench --mode cpu        --N 100000 --D 64 --k 10 --seed 42
+./build/knn_bench --mode cpu_mt     --N 100000 --D 64 --k 10 --seed 42   # mở rộng: CPU đa luồng
 ./build/knn_bench --mode gpu_v1     --N 100000 --D 64 --k 10 --seed 42
 ./build/knn_bench --mode gpu_v2     --N 100000 --D 64 --k 10 --seed 42
 ./build/knn_bench --mode gpu_v1_opt --N 100000 --D 64 --k 10 --seed 42   # mở rộng
@@ -58,7 +60,7 @@ ctest --test-dir build --output-on-failure
 
 ## Tính đúng (correctness)
 
-Trên **RTX 3060**, `--verify` cho **232 PASS, 0 FAIL, 0 SKIP**, gồm cả V1-opt và V2-opt (`bench/results/pcie_x16/verify_gpu.txt`). Bản CPU-only cho 43 PASS và 189 SKIP.
+Trên **RTX 3060**, `--verify` cho **273 PASS, 0 FAIL, 0 SKIP**, gồm cả V1-opt, V2-opt và CPU-MT (`bench/results/pcie_x16/verify_gpu.txt`). Bản CPU-only cho 84 PASS và 189 SKIP.
 
 Nguồn giá trị kỳ vọng (expected) trong test:
 - fixture tính tay, ví dụ T01 5 điểm và T03 với N=k=20;
@@ -71,7 +73,7 @@ Với dữ liệu float ngẫu nhiên, test áp dụng chính sách sai số `|�
 
 T14 ép V1-opt và V2-opt dùng chunk rất nhỏ: 4 byte, 448 byte và 4 KiB, tức hàng nghìn chunk với số dòng lẻ. Test này cũng kiểm tra NaN nằm ở chunk cuối bị từ chối, và lần gọi kế tiếp vẫn chạy đúng.
 
-`compute-sanitizer` (memcheck, racecheck, synccheck, initcheck) trên V1, V2, V1-opt và V2-opt: **0 lỗi**.
+`compute-sanitizer` (memcheck, racecheck, synccheck, initcheck) trên V1, V2, V1-opt và V2-opt: **64/64 lần chạy đều 0 lỗi** (`bench/results/pcie_x16/sanitizer.txt`).
 
 ## Benchmark (số đo thật)
 
@@ -81,13 +83,17 @@ Bảng đầy đủ (cả hai máy, mọi workload, kèm breakdown từng thành
 
 ### Máy PCIe x16 (`bench/results/pcie_x16/`)
 
-| Workload | V0 CPU | V1 | V2 | *V1-opt* | *V2-opt* | Speedup V1 / **V2** | Speedup *V1-opt* / *V2-opt* |
-|---|---:|---:|---:|---:|---:|---|---|
-| N=10k, D=32, k=10 | 0.136 ms | 0.305 ms | 0.308 ms | 0.174 ms | 0.159 ms | 0.45× / **0.44×** | 0.78× / 0.86× |
-| N=100k, D=64, k=10 | 3.48 ms | 2.62 ms | 2.38 ms | 1.99 ms | 1.53 ms | 1.33× / **1.46×** | 1.75× / 2.28× |
-| N=1M, D=128, k=10 | 86.1 ms | 65.0 ms | 57.5 ms | 40.4 ms | 30.9 ms | 1.32× / **1.50×** | 2.13× / 2.79× |
+| Workload | V0 CPU | V1 | V2 | *V1-opt* | *V2-opt* | *CPU-MT* | Speedup V1 / **V2** | Speedup *V1-opt* / *V2-opt* / *CPU-MT* |
+|---|---:|---:|---:|---:|---:|---:|---|---|
+| N=10k, D=32, k=10 | 0.150 ms | 0.294 | 0.294 | 0.172 | 0.157 | 0.093 | 0.51× / **0.51×** | 0.87× / 0.96× / 1.62× |
+| N=100k, D=64, k=10 | 3.70 ms | 2.61 | 2.12 | 1.97 | 1.53 | 0.875 | 1.42× / **1.74×** | 1.88× / 2.42× / 4.23× |
+| N=1M, D=128, k=10 | 88.5 ms | 65.3 | 55.5 | 40.0 | 30.6 | 16.8 | 1.35× / **1.59×** | 2.21× / 2.89× / 5.25× |
 
-Quét k với N=100k, D=128 và k = 1/5/10/16: V1 đạt 1.37–1.38×, V2 1.48–1.56×, V1-opt 2.07–2.16×, V2-opt 2.51–2.64×.
+Quét k với N=100k, D=128 và k = 1/5/10/16: V1 đạt 1.42×, V2 1.59–1.63×, V1-opt 2.16–2.18×, V2-opt 2.61–2.68×, CPU-MT 4.77–5.06×.
+
+**Timeline Nsight Systems** của một lần gọi ở workload 1M (`bench/results/pcie_x16/nsys/`, có kèm file `.nsys-rep` để mở bằng Nsight GUI):
+
+![timeline](bench/results/pcie_x16/nsys/fig_timeline.png)
 
 ![latency x16](bench/results/pcie_x16/fig_latency.png)
 ![speedup x16](bench/results/pcie_x16/fig_speedup.png)
@@ -103,10 +109,11 @@ Quét k với N=100k, D=128 và k = 1/5/10/16: V1 đạt 1.37–1.38×, V2 1.48�
 
 ### Diễn giải
 
-- **Thứ quyết định kết quả là đường truyền PCIe, không phải GPU.** Cùng card, cùng CPU, nhưng H2D 512 MB mất 179 ms trên máy x4 (khoảng 2.9 GB/s) và chỉ 33.4 ms trên máy x16 (khoảng 15.4 GB/s, pageable). Nhờ vậy, ở workload 1M, V2 đổi từ chậm hơn CPU (0.43×) thành nhanh hơn CPU (1.50×).
-- **Phần tính toán trên GPU gần như không đổi giữa hai máy:** kernel distance 1M×128 mất 3.0 ms, top-k mất 0.31 ms. Top-k trên CPU (phần CPU của V1) mất khoảng 9 ms, nên V2 luôn nhanh hơn V1, và V2-opt luôn nhanh hơn V1-opt. Riêng workload 10k thì V1 ≈ V2 (0.305 so với 0.308 ms), vì top-k trên 10k phần tử chỉ mất 0.02 ms.
-- **Bản -opt lấy lại phần overhead của host.** Trên máy x16, khoảng 20 ms trong thời gian V2 ở workload 1M là overhead phía host: quét kiểm tra 512 MB, cấp phát và giải phóng 512 MB. Bản -opt gộp và chồng các bước này lại: pipeline H2D + distance chỉ mất khoảng 30.5–31 ms cho 512 MB. V1-opt (40.4 ms) chậm hơn V2-opt (30.9 ms) gần đúng bằng thời gian chọn top-k trên CPU (khoảng 9 ms). Chunk 4 MiB là tốt nhất trong các kích thước đã thử với V2-opt (1 MiB: 32.9 ms, 4 MiB: 30.4, 16 MiB: 36.5, 64 MiB: 49.9).
-- **Workload 10k vẫn thua CPU ở mọi bản GPU**, kể cả V2-opt (0.86×). Với input chỉ 1.3 MB, chi phí cố định của mỗi lần gọi đã lớn hơn toàn bộ thời gian V0 (0.14 ms).
+- **Thứ quyết định kết quả là đường truyền PCIe, không phải GPU.** Cùng card, cùng CPU, nhưng H2D 512 MB mất 179 ms trên máy x4 (khoảng 2.9 GB/s) và chỉ 33.4 ms trên máy x16 (khoảng 15.4 GB/s, pageable). Nhờ vậy, ở workload 1M, V2 đổi từ chậm hơn CPU (0.43×) thành nhanh hơn CPU (1.59×).
+- **Phần tính toán trên GPU gần như không đổi giữa hai máy:** kernel distance 1M×128 mất 3.0 ms, top-k mất 0.31 ms. Top-k trên CPU (phần CPU của V1) mất khoảng 9 ms, nên V2 luôn nhanh hơn V1, và V2-opt luôn nhanh hơn V1-opt. Riêng workload 10k thì V1 ≈ V2 (cùng 0.294 ms), vì top-k trên 10k phần tử chỉ mất 0.02 ms.
+- **Bản -opt lấy lại phần overhead của host.** Trên máy x16, khoảng 19 ms trong thời gian V2 ở workload 1M là overhead phía host: quét kiểm tra 512 MB, cấp phát và giải phóng 512 MB. Timeline cho thấy rõ điều này: ở V2, phần việc trên GPU chỉ kéo dài 36.8 ms trong tổng 55.5 ms. Bản -opt gộp và chồng các bước này lại, nên phần việc trên GPU (khoảng 31 ms) gần như trùng với tổng thời gian. Pipeline H2D + distance mất khoảng 30–31 ms cho 512 MB. V1-opt (40.0 ms) chậm hơn V2-opt (30.6 ms) gần đúng bằng thời gian chọn top-k trên CPU (9.05 ms). Chunk 4 MiB là tốt nhất trong các kích thước đã thử với V2-opt (`chunk_sweep_v2_opt.txt`: 1 MiB ≈ 33.0 ms, 4 MiB ≈ 31.0, 16 MiB ≈ 37.4, 64 MiB ≈ 50.0).
+- **CPU đa luồng thắng mọi bản GPU trên máy này.** CPU-MT dùng 12 luồng, chỉ mất 16.8 ms ở workload 1M, nhanh hơn V2-opt (30.6 ms) khoảng 1.8 lần. Lý do: dữ liệu đã sẵn trong RAM, CPU đọc trực tiếp với băng thông bộ nhớ cao hơn nhiều so với đường copy qua PCIe (khoảng 16 GB/s). Với bài toán chỉ có **một query mỗi lần gọi** và X nằm trên host, GPU không thể nhanh hơn thời gian copy X lên. GPU chỉ thực sự có lợi khi X được giữ sẵn trên GPU và phục vụ nhiều query; khi đó phần tính toán chỉ tốn khoảng 3.3 ms cho mỗi query. Mô hình này nằm ngoài contract hiện tại.
+- **Workload 10k vẫn thua V0 ở mọi bản GPU**, kể cả V2-opt (0.96×). Với input chỉ 1.3 MB, chi phí cố định của mỗi lần gọi đã lớn hơn toàn bộ thời gian V0 (0.14 ms).
 
 ## Phương pháp đo (công bằng)
 
@@ -125,7 +132,7 @@ Quét k với N=100k, D=128 và k = 1/5/10/16: V1 đạt 1.37–1.38×, V2 1.48�
 | Một query mỗi lần gọi, X copy lại mỗi lần | Do API nhận `std::vector` trên host. Giữ X thường trú trên GPU hoặc batch nhiều query sẽ còn nhanh hơn nhiều, nhưng nằm ngoài contract. |
 | Số đo chỉ đúng cho máy đã đo | Kết quả phụ thuộc mạnh vào PCIe: x4 thì GPU thua, x16 thì GPU thắng. |
 | Bản -opt giữ bộ nhớ GPU và pinned memory giữa các lần gọi | Gọi `release_gpu_opt_resources()` để giải phóng. Có mutex nên an toàn khi gọi từ nhiều luồng, nhưng các lời gọi sẽ chạy tuần tự. |
-| V0 chạy 1 luồng | Đây là baseline tuần tự đúng như đề, không cố tình làm chậm, build `-O3`. CPU đa luồng sẽ còn nhanh hơn. |
+| V0 chạy 1 luồng | Đây là baseline tuần tự đúng như đề, không cố tình làm chậm, build `-O3`. CPU-MT (12 luồng) nhanh hơn V0 khoảng 5× và nhanh hơn mọi bản GPU trên máy này. Speedup chính thức vẫn tính so với V0 theo spec. |
 | CPU và GPU không giống nhau đến từng bit | nvcc có thể gộp phép nhân-cộng thành FMA. Sai số đo được nhỏ hơn hoặc bằng 6.2e-6 trên dữ liệu [-1,1], được xử lý bằng chính sách tolerance. |
 | Chỉ nhận giá trị hữu hạn | NaN/Inf bị từ chối. Test và benchmark dùng giá trị trong [-1,1]. |
 | Không dùng WarpSelect/Thrust/CUB/FAISS | Top-k là k vòng argmin song song theo block (dùng warp shuffle và shared memory). |
@@ -139,6 +146,7 @@ src/gpu_v1_wrapper.cpp     V1 = gpu_compute_distances + select_topk_cpu
 src/cuda_distances.cu      distance kernel, gpu_compute_distances, thông tin GPU
 src/cuda_topk.cu           V2: Top-k phân tầng trên GPU (dùng chung với V2-opt)
 src/cuda_opt.cu            V1-opt / V2-opt (mở rộng): pipeline pinned + bộ nhớ cache
+src/cpu_knn_mt.cpp         CPU-MT (mở rộng): CPU đa luồng
 src/knn_gpu_opt.hpp        khai báo nội bộ của V1-opt / V2-opt
 src/gpu_unavailable.cpp    chỉ dùng cho bản -DKNN_ENABLE_CUDA=OFF (hàm GPU throw)
 src/knn_validate.hpp, src/cuda_common.cuh, src/datagen.hpp, src/gpu_info.hpp   helper nội bộ
@@ -146,10 +154,11 @@ src/main.cpp               CLI knn_bench
 tests/                     bộ test độc lập (+ checker dùng chung cho benchmark)
 bench/benchmark.*          harness benchmark
 bench/results/pcie_x4/     số đo thật, máy PCIe x4 (CSV, log, verify, system info, hình)
-bench/results/pcie_x16/    số đo thật, máy PCIe x16 (có V1-opt, V2-opt)
+bench/results/pcie_x16/    số đo thật, máy PCIe x16 (có V1-opt, V2-opt, CPU-MT, sanitizer, chunk sweep, nsys/)
 bench/results/comparison.md  bảng so sánh V0/V1/V2 sinh từ CSV
 scripts/plot.py            vẽ biểu đồ từ CSV thật
 scripts/make_table.py      sinh bảng so sánh từ CSV thật
+scripts/nsys_timeline.py   trích và vẽ timeline một lần gọi từ trace Nsight Systems
 report/                    phần báo cáo GPU và CPU/evaluation
 specs/                     spec gốc
 ```

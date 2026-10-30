@@ -1,0 +1,5 @@
+start_ms,end_ms,stream,type,name,bytes
+0.0000,33.7666,7,copy,H2D,512000000
+33.7749,33.7753,7,copy,H2D,512
+33.7915,36.7900,7,kernel,distances_kernel,0
+36.7952,37.0285,7,copy,D2H,4000000

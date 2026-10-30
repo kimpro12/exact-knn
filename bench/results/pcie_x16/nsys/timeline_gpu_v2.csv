@@ -1,0 +1,9 @@
+start_ms,end_ms,stream,type,name,bytes
+0.0000,33.4295,7,copy,H2D,512000000
+33.4351,33.4354,7,copy,H2D,512
+33.4514,36.4301,7,kernel,distances_kernel,0
+36.4321,36.7181,7,kernel,block_topk_kernel,0
+36.7188,36.7337,7,kernel,block_topk_kernel,0
+36.7343,36.7396,7,kernel,block_topk_kernel,0
+36.7403,36.7451,7,kernel,block_topk_kernel,0
+36.7503,36.7519,7,copy,D2H,80

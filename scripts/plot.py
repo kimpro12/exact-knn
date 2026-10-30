@@ -21,17 +21,18 @@ import pandas as pd  # noqa: E402
 REQUIRED = ["mode", "N", "D", "k", "seed", "repeat", "run_index", "end_to_end_ms", "h2d_ms",
             "distance_ms", "topk_ms", "d2h_ms", "verified", "gpu_name", "notes"]
 # Spec modes first, then the extensions (also hatched, as a secondary non-color cue).
-MODES = ["cpu", "gpu_v1", "gpu_v2", "gpu_v1_opt", "gpu_v2_opt"]
+MODES = ["cpu", "gpu_v1", "gpu_v2", "gpu_v1_opt", "gpu_v2_opt", "cpu_mt"]
 LABEL = {"cpu": "V0 CPU", "gpu_v1": "V1 GPU dist + CPU top-k", "gpu_v1_opt": "V1-opt (extension)",
          "gpu_v2": "V2 full GPU",
-         "gpu_v2_opt": "V2-opt (extension)"}
-TICK = {"cpu": "V0\nCPU", "gpu_v1": "V1\nGPU+CPU", "gpu_v1_opt": "V1-opt\n(ext.)", "gpu_v2": "V2\nfull GPU", "gpu_v2_opt": "V2-opt\n(ext.)"}
+         "gpu_v2_opt": "V2-opt (extension)", "cpu_mt": "CPU multithreaded (extension)"}
+TICK = {"cpu": "V0\nCPU", "gpu_v1": "V1\nGPU+CPU", "gpu_v1_opt": "V1-opt\n(ext.)", "gpu_v2": "V2\nfull GPU", "gpu_v2_opt": "V2-opt\n(ext.)", "cpu_mt": "CPU-MT\n(ext.)"}
 
 # Reference categorical palette (light mode), fixed slot order; validated with the
 # dataviz validator. Low-contrast slots are always direct-labeled.
 SURFACE, TEXT, TEXT2, GRID = "#fcfcfb", "#0b0b0b", "#52514e", "#e4e3df"
 # Color follows the mode (entity), never its position; V1-opt takes slot 5 (magenta).
-COLOR = {"cpu": "#2a78d6", "gpu_v1": "#eb6834", "gpu_v1_opt": "#e87ba4", "gpu_v2": "#1baf7a", "gpu_v2_opt": "#eda100"}
+COLOR = {"cpu": "#2a78d6", "gpu_v1": "#eb6834", "gpu_v1_opt": "#e87ba4", "gpu_v2": "#1baf7a", "gpu_v2_opt": "#eda100",
+         "cpu_mt": "#6250d6"}
 PARTS = [("h2d_ms", "H2D copy X,q", "#2a78d6"), ("distance_ms", "distance kernel", "#eb6834"),
          ("topk_ms", "top-k kernels", "#1baf7a"), ("d2h_ms", "D2H k results", "#eda100"),
          ("host_ms", "host: validate, alloc, launch", "#e87ba4")]
@@ -48,7 +49,7 @@ def style(ax):
 
 
 def hatch_for(mode):
-    return "///" if mode.endswith("_opt") else None
+    return "///" if mode.endswith("_opt") or mode == "cpu_mt" else None
 
 
 def column(ax, x, h, width, color, hatch=None):
