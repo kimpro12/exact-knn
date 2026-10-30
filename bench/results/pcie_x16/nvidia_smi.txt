@@ -1,4 +1,20 @@
-Failed to parse --display/-d flags
+# PCIe link info (nvidia-smi), RTX 3060 x16 box. Note: link gen drops at idle (power saving); max gen = 4.
+name, pci.bus_id, pcie.link.gen.current, pcie.link.gen.max, pcie.link.width.current, pcie.link.width.max, memory.total [MiB], driver_version
+NVIDIA GeForce RTX 3060, 00000000:2B:00.0, 1, 4, 16, 16, 12288 MiB, 595.99.02
+        GPU Link Info
+            PCIe Generation
+                Max                                    : 4
+                Current                                : 1
+                Device Current                         : 1
+                Device Max                             : 4
+                Host Max                               : 4
+            Link Width
+                Max                                    : 16x
+                Current                                : 16x
+        Bridge Chip
+            Type                                       : N/A
+            Firmware                                   : N/A
+
 Fri Oct 30 16:20:51 2026       
 +-----------------------------------------------------------------------------------------+
 | NVIDIA-SMI 595.99.02              Driver Version: 595.99.02      CUDA Version: 13.2     |
