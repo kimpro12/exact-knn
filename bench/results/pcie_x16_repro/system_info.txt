@@ -1,0 +1,10 @@
+cpu: AMD Ryzen 5 5600X 6-Core Processor
+logical_cpus: 12
+memory: 32789164 kB
+os: Ubuntu 24.04.5 LTS
+kernel: 6.8.0-138-generic
+host_compiler: 13.3.0
+build_type: Release
+gpu: NVIDIA GeForce RTX 3060 (CC 8.6, 11.6 GiB, 28 SMs) | CUDA driver API 13.2 | runtime 13.2 | nvcc 13.2
+nvidia_driver: NVRM version: NVIDIA UNIX x86_64 Kernel Module  595.99.02  Wed Aug 26 05:24:08 UTC 2026
+cpu_baseline: single-threaded V0 (std::nth_element + std::sort), float32

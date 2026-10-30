@@ -1,0 +1,5 @@
+# V2-opt chunk-size sweep, N=1M D=128 k=10, 3 runs each (warmup 2)
+chunk_bytes=1048576   end_to_end_ms=33.3328 end_to_end_ms=32.9281 end_to_end_ms=32.8366 
+chunk_bytes=4194304   end_to_end_ms=30.6578 end_to_end_ms=30.5825 end_to_end_ms=30.5311 
+chunk_bytes=16777216  end_to_end_ms=37.3330 end_to_end_ms=37.3307 end_to_end_ms=37.3021 
+chunk_bytes=67108864  end_to_end_ms=50.1983 end_to_end_ms=50.0936 end_to_end_ms=50.5306 

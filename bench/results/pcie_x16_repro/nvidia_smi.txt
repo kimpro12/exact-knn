@@ -1,0 +1,2 @@
+name, pci.bus_id, pcie.link.gen.current, pcie.link.gen.max, pcie.link.width.current, pcie.link.width.max, memory.total [MiB], driver_version
+NVIDIA GeForce RTX 3060, 00000000:2B:00.0, 1, 4, 16, 16, 12288 MiB, 595.99.02

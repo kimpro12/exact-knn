@@ -18,6 +18,8 @@ Public API nằm trong `include/knn_api.hpp`. File này đã freeze và được
 2. Bước kiểm tra NaN/Inf của X được gộp vào lúc copy sang pinned buffer, nên X chỉ cần đọc một lần.
 3. Bộ nhớ device, pinned buffer, stream và event được cache lại giữa các lần gọi, nên khi chạy ổn định không còn `cudaMalloc`/`cudaFree` 512 MB mỗi lần.
 
+Hướng dẫn tái lập chi tiết (môi trường, từng lệnh, kết quả mong đợi, cách đối chiếu, xử lý lỗi): **[REPRODUCE.md](REPRODUCE.md)**. Có thể chạy lại mọi thứ bằng một lệnh: `bash scripts/reproduce_all.sh`.
+
 ## Build
 
 Cần CMake ≥ 3.18 và trình biên dịch C++17. Bản GPU cần thêm CUDA Toolkit (đã test với CUDA 13.2). Nếu dùng CMake ≥ 3.24, kiến trúc GPU tự nhận theo card đang có (`native`). Có thể chỉ định thủ công, ví dụ `-DCMAKE_CUDA_ARCHITECTURES=86`.
@@ -201,6 +203,9 @@ scripts/plot.py            vẽ biểu đồ từ CSV thật
 scripts/make_table.py      sinh bảng so sánh từ CSV thật
 scripts/nsys_timeline.py   trích và vẽ timeline một lần gọi từ trace Nsight Systems
 scripts/resident_report.py bảng và biểu đồ cho kịch bản resident
+scripts/reproduce_all.sh   chạy lại toàn bộ thí nghiệm và sinh lại mọi bảng/hình (xem REPRODUCE.md)
+scripts/compare_runs.py    so sánh một lần chạy tái lập với kết quả công bố
+bench/results/pcie_x16_repro/ lần chạy tái lập + REPRO_CHECK.md
 report/                    phần báo cáo GPU và CPU/evaluation
 specs/                     spec gốc
 ```

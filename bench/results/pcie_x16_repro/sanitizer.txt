@@ -1,0 +1,100 @@
+gpu_v1 memcheck [--N 20 --D 4 --k 20] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v1 memcheck [--N 257 --D 8 --k 10] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v1 memcheck [--N 1003 --D 16 --k 32] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v1 memcheck [--N 70000 --D 16 --k 16] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v1 racecheck [--N 20 --D 4 --k 20] rc=0 ::  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+gpu_v1 racecheck [--N 257 --D 8 --k 10] rc=0 ::  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+gpu_v1 racecheck [--N 1003 --D 16 --k 32] rc=0 ::  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+gpu_v1 racecheck [--N 70000 --D 16 --k 16] rc=0 ::  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+gpu_v1 synccheck [--N 20 --D 4 --k 20] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v1 synccheck [--N 257 --D 8 --k 10] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v1 synccheck [--N 1003 --D 16 --k 32] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v1 synccheck [--N 70000 --D 16 --k 16] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v1 initcheck [--N 20 --D 4 --k 20] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v1 initcheck [--N 257 --D 8 --k 10] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v1 initcheck [--N 1003 --D 16 --k 32] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v1 initcheck [--N 70000 --D 16 --k 16] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v2 memcheck [--N 20 --D 4 --k 20] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v2 memcheck [--N 257 --D 8 --k 10] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v2 memcheck [--N 1003 --D 16 --k 32] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v2 memcheck [--N 70000 --D 16 --k 16] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v2 racecheck [--N 20 --D 4 --k 20] rc=0 ::  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+gpu_v2 racecheck [--N 257 --D 8 --k 10] rc=0 ::  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+gpu_v2 racecheck [--N 1003 --D 16 --k 32] rc=0 ::  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+gpu_v2 racecheck [--N 70000 --D 16 --k 16] rc=0 ::  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+gpu_v2 synccheck [--N 20 --D 4 --k 20] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v2 synccheck [--N 257 --D 8 --k 10] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v2 synccheck [--N 1003 --D 16 --k 32] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v2 synccheck [--N 70000 --D 16 --k 16] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v2 initcheck [--N 20 --D 4 --k 20] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v2 initcheck [--N 257 --D 8 --k 10] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v2 initcheck [--N 1003 --D 16 --k 32] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v2 initcheck [--N 70000 --D 16 --k 16] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v1_opt memcheck [--N 20 --D 4 --k 20] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v1_opt memcheck [--N 257 --D 8 --k 10] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v1_opt memcheck [--N 1003 --D 16 --k 32] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v1_opt memcheck [--N 70000 --D 16 --k 16] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v1_opt racecheck [--N 20 --D 4 --k 20] rc=0 ::  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+gpu_v1_opt racecheck [--N 257 --D 8 --k 10] rc=0 ::  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+gpu_v1_opt racecheck [--N 1003 --D 16 --k 32] rc=0 ::  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+gpu_v1_opt racecheck [--N 70000 --D 16 --k 16] rc=0 ::  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+gpu_v1_opt synccheck [--N 20 --D 4 --k 20] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v1_opt synccheck [--N 257 --D 8 --k 10] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v1_opt synccheck [--N 1003 --D 16 --k 32] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v1_opt synccheck [--N 70000 --D 16 --k 16] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v1_opt initcheck [--N 20 --D 4 --k 20] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v1_opt initcheck [--N 257 --D 8 --k 10] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v1_opt initcheck [--N 1003 --D 16 --k 32] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v1_opt initcheck [--N 70000 --D 16 --k 16] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v2_opt memcheck [--N 20 --D 4 --k 20] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v2_opt memcheck [--N 257 --D 8 --k 10] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v2_opt memcheck [--N 1003 --D 16 --k 32] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v2_opt memcheck [--N 70000 --D 16 --k 16] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v2_opt racecheck [--N 20 --D 4 --k 20] rc=0 ::  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+gpu_v2_opt racecheck [--N 257 --D 8 --k 10] rc=0 ::  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+gpu_v2_opt racecheck [--N 1003 --D 16 --k 32] rc=0 ::  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+gpu_v2_opt racecheck [--N 70000 --D 16 --k 16] rc=0 ::  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+gpu_v2_opt synccheck [--N 20 --D 4 --k 20] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v2_opt synccheck [--N 257 --D 8 --k 10] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v2_opt synccheck [--N 1003 --D 16 --k 32] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v2_opt synccheck [--N 70000 --D 16 --k 16] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v2_opt initcheck [--N 20 --D 4 --k 20] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v2_opt initcheck [--N 257 --D 8 --k 10] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v2_opt initcheck [--N 1003 --D 16 --k 32] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_v2_opt initcheck [--N 70000 --D 16 --k 16] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_resident memcheck kernel=1 [--N 20 --D 4 --k 20 --batch 3] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_resident memcheck kernel=1 [--N 5000 --D 33 --k 32 --batch 70] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_resident memcheck kernel=1 [--N 100000 --D 16 --k 10 --batch 9] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_resident memcheck kernel=2 [--N 20 --D 4 --k 20 --batch 3] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_resident memcheck kernel=2 [--N 5000 --D 33 --k 32 --batch 70] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_resident memcheck kernel=2 [--N 100000 --D 16 --k 10 --batch 9] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_resident memcheck kernel=3 [--N 20 --D 4 --k 20 --batch 3] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_resident memcheck kernel=3 [--N 5000 --D 33 --k 32 --batch 70] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_resident memcheck kernel=3 [--N 100000 --D 16 --k 10 --batch 9] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_resident racecheck kernel=1 [--N 20 --D 4 --k 20 --batch 3] rc=0 ::  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+gpu_resident racecheck kernel=1 [--N 5000 --D 33 --k 32 --batch 70] rc=0 ::  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+gpu_resident racecheck kernel=1 [--N 100000 --D 16 --k 10 --batch 9] rc=0 ::  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+gpu_resident racecheck kernel=2 [--N 20 --D 4 --k 20 --batch 3] rc=0 ::  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+gpu_resident racecheck kernel=2 [--N 5000 --D 33 --k 32 --batch 70] rc=0 ::  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+gpu_resident racecheck kernel=2 [--N 100000 --D 16 --k 10 --batch 9] rc=0 ::  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+gpu_resident racecheck kernel=3 [--N 20 --D 4 --k 20 --batch 3] rc=0 ::  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+gpu_resident racecheck kernel=3 [--N 5000 --D 33 --k 32 --batch 70] rc=0 ::  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+gpu_resident racecheck kernel=3 [--N 100000 --D 16 --k 10 --batch 9] rc=0 ::  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+gpu_resident synccheck kernel=1 [--N 20 --D 4 --k 20 --batch 3] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_resident synccheck kernel=1 [--N 5000 --D 33 --k 32 --batch 70] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_resident synccheck kernel=1 [--N 100000 --D 16 --k 10 --batch 9] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_resident synccheck kernel=2 [--N 20 --D 4 --k 20 --batch 3] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_resident synccheck kernel=2 [--N 5000 --D 33 --k 32 --batch 70] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_resident synccheck kernel=2 [--N 100000 --D 16 --k 10 --batch 9] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_resident synccheck kernel=3 [--N 20 --D 4 --k 20 --batch 3] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_resident synccheck kernel=3 [--N 5000 --D 33 --k 32 --batch 70] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_resident synccheck kernel=3 [--N 100000 --D 16 --k 10 --batch 9] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_resident initcheck kernel=1 [--N 20 --D 4 --k 20 --batch 3] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_resident initcheck kernel=1 [--N 5000 --D 33 --k 32 --batch 70] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_resident initcheck kernel=1 [--N 100000 --D 16 --k 10 --batch 9] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_resident initcheck kernel=2 [--N 20 --D 4 --k 20 --batch 3] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_resident initcheck kernel=2 [--N 5000 --D 33 --k 32 --batch 70] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_resident initcheck kernel=2 [--N 100000 --D 16 --k 10 --batch 9] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_resident initcheck kernel=3 [--N 20 --D 4 --k 20 --batch 3] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_resident initcheck kernel=3 [--N 5000 --D 33 --k 32 --batch 70] rc=0 ::  ERROR SUMMARY: 0 errors
+gpu_resident initcheck kernel=3 [--N 100000 --D 16 --k 10 --batch 9] rc=0 ::  ERROR SUMMARY: 0 errors

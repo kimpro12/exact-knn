@@ -1,0 +1,109 @@
+== resident/batched benchmark (extension): repeat=5 warmup=1 seed=42 ==
+cpu: AMD Ryzen 5 5600X 6-Core Processor
+logical_cpus: 12
+memory: 32789164 kB
+os: Ubuntu 24.04.5 LTS
+kernel: 6.8.0-138-generic
+host_compiler: 13.3.0
+build_type: Release
+gpu: NVIDIA GeForce RTX 3060 (CC 8.6, 11.6 GiB, 28 SMs) | CUDA driver API 13.2 | runtime 13.2 | nvcc 13.2
+nvidia_driver: NVRM version: NVIDIA UNIX x86_64 Kernel Module  595.99.02  Wed Aug 26 05:24:08 UTC 2026
+cpu_baseline: single-threaded V0 (std::nth_element + std::sort), float32
+
+N=1000 D=128: GpuIndex build (one-time upload of X) median 0.09 ms
+N=1000     D=128  Q=1     cpu_mt_loop              total      0.078 ms  per query    0.0780 ms  verified
+N=1000     D=128  Q=1     cpu_batch                total      0.026 ms  per query    0.0261 ms  verified
+N=1000     D=128  Q=1     gpu_v2_opt_loop          total      0.094 ms  per query    0.0943 ms  verified
+N=1000     D=128  Q=1     gpu_resident_threadrow   total      0.053 ms  per query    0.0530 ms  verified
+N=1000     D=128  Q=1     gpu_resident             total      0.026 ms  per query    0.0258 ms  verified
+N=1000     D=128  Q=1     speedup gpu_resident vs cpu_batch 1.01x, vs cpu_mt_loop 3.02x
+N=1000     D=128  Q=100   cpu_batch                total      1.381 ms  per query    0.0138 ms  verified
+N=1000     D=128  Q=100   gpu_resident_threadrow   total      0.338 ms  per query    0.0034 ms  verified
+N=1000     D=128  Q=100   gpu_resident             total      0.076 ms  per query    0.0008 ms  verified
+N=1000     D=128  Q=100   speedup gpu_resident vs cpu_batch 18.13x
+
+N=3000 D=128: GpuIndex build (one-time upload of X) median 0.15 ms
+N=3000     D=128  Q=1     cpu_mt_loop              total      0.221 ms  per query    0.2206 ms  verified
+N=3000     D=128  Q=1     cpu_batch                total      0.088 ms  per query    0.0885 ms  verified
+N=3000     D=128  Q=1     gpu_v2_opt_loop          total      0.172 ms  per query    0.1722 ms  verified
+N=3000     D=128  Q=1     gpu_resident_threadrow   total      0.050 ms  per query    0.0503 ms  verified
+N=3000     D=128  Q=1     gpu_resident             total      0.033 ms  per query    0.0333 ms  verified
+N=3000     D=128  Q=1     speedup gpu_resident vs cpu_batch 2.65x, vs cpu_mt_loop 6.62x
+N=3000     D=128  Q=100   cpu_batch                total      1.595 ms  per query    0.0160 ms  verified
+N=3000     D=128  Q=100   gpu_resident_threadrow   total      0.895 ms  per query    0.0090 ms  verified
+N=3000     D=128  Q=100   gpu_resident             total      0.100 ms  per query    0.0010 ms  verified
+N=3000     D=128  Q=100   speedup gpu_resident vs cpu_batch 15.94x
+
+N=10000 D=128: GpuIndex build (one-time upload of X) median 0.38 ms
+N=10000    D=128  Q=1     cpu_mt_loop              total      0.290 ms  per query    0.2897 ms  verified
+N=10000    D=128  Q=1     cpu_batch                total      0.290 ms  per query    0.2895 ms  verified
+N=10000    D=128  Q=1     gpu_v2_opt_loop          total      0.419 ms  per query    0.4192 ms  verified
+N=10000    D=128  Q=1     gpu_resident_threadrow   total      0.079 ms  per query    0.0787 ms  verified
+N=10000    D=128  Q=1     gpu_resident             total      0.053 ms  per query    0.0529 ms  verified
+N=10000    D=128  Q=1     speedup gpu_resident vs cpu_batch 5.47x, vs cpu_mt_loop 5.47x
+N=10000    D=128  Q=100   cpu_batch                total      2.653 ms  per query    0.0265 ms  verified
+N=10000    D=128  Q=100   gpu_resident_threadrow   total      2.780 ms  per query    0.0278 ms  verified
+N=10000    D=128  Q=100   gpu_resident             total      0.249 ms  per query    0.0025 ms  verified
+N=10000    D=128  Q=100   speedup gpu_resident vs cpu_batch 10.65x
+
+N=30000 D=128: GpuIndex build (one-time upload of X) median 1.09 ms
+N=30000    D=128  Q=1     cpu_mt_loop              total      0.490 ms  per query    0.4901 ms  verified
+N=30000    D=128  Q=1     cpu_batch                total      0.489 ms  per query    0.4890 ms  verified
+N=30000    D=128  Q=1     gpu_v2_opt_loop          total      0.894 ms  per query    0.8940 ms  verified
+N=30000    D=128  Q=1     gpu_resident_threadrow   total      0.135 ms  per query    0.1347 ms  verified
+N=30000    D=128  Q=1     gpu_resident             total      0.087 ms  per query    0.0869 ms  verified
+N=30000    D=128  Q=1     speedup gpu_resident vs cpu_batch 5.63x, vs cpu_mt_loop 5.64x
+N=30000    D=128  Q=100   cpu_batch                total      7.787 ms  per query    0.0779 ms  verified
+N=30000    D=128  Q=100   gpu_resident_threadrow   total      8.175 ms  per query    0.0818 ms  verified
+N=30000    D=128  Q=100   gpu_resident             total      0.579 ms  per query    0.0058 ms  verified
+N=30000    D=128  Q=100   speedup gpu_resident vs cpu_batch 13.44x
+
+N=100000 D=128: GpuIndex build (one-time upload of X) median 4.70 ms
+N=100000   D=128  Q=1     cpu_mt_loop              total      1.652 ms  per query    1.6517 ms  verified
+N=100000   D=128  Q=1     cpu_batch                total      2.422 ms  per query    2.4218 ms  verified
+N=100000   D=128  Q=1     gpu_v2_opt_loop          total      3.480 ms  per query    3.4795 ms  verified
+N=100000   D=128  Q=1     gpu_resident_threadrow   total      0.308 ms  per query    0.3084 ms  verified
+N=100000   D=128  Q=1     gpu_resident             total      0.194 ms  per query    0.1945 ms  verified
+N=100000   D=128  Q=1     speedup gpu_resident vs cpu_batch 12.45x, vs cpu_mt_loop 8.49x
+N=100000   D=128  Q=100   cpu_batch                total     20.340 ms  per query    0.2034 ms  verified
+N=100000   D=128  Q=100   gpu_resident_threadrow   total     27.397 ms  per query    0.2740 ms  verified
+N=100000   D=128  Q=100   gpu_resident             total      1.740 ms  per query    0.0174 ms  verified
+N=100000   D=128  Q=100   speedup gpu_resident vs cpu_batch 11.69x
+
+N=300000 D=128: GpuIndex build (one-time upload of X) median 15.38 ms
+N=300000   D=128  Q=1     cpu_mt_loop              total      4.719 ms  per query    4.7194 ms  verified
+N=300000   D=128  Q=1     cpu_batch                total      8.313 ms  per query    8.3131 ms  verified
+N=300000   D=128  Q=1     gpu_v2_opt_loop          total      9.395 ms  per query    9.3954 ms  verified
+N=300000   D=128  Q=1     gpu_resident_threadrow   total      0.861 ms  per query    0.8609 ms  verified
+N=300000   D=128  Q=1     gpu_resident             total      0.506 ms  per query    0.5062 ms  verified
+N=300000   D=128  Q=1     speedup gpu_resident vs cpu_batch 16.42x, vs cpu_mt_loop 9.32x
+N=300000   D=128  Q=100   cpu_batch                total    102.948 ms  per query    1.0295 ms  verified
+N=300000   D=128  Q=100   gpu_resident_threadrow   total     82.239 ms  per query    0.8224 ms  verified
+N=300000   D=128  Q=100   gpu_resident             total      4.789 ms  per query    0.0479 ms  verified
+N=300000   D=128  Q=100   speedup gpu_resident vs cpu_batch 21.50x
+
+N=1000000 D=128: GpuIndex build (one-time upload of X) median 52.01 ms
+N=1000000  D=128  Q=1     cpu_mt_loop              total     16.818 ms  per query   16.8180 ms  verified
+N=1000000  D=128  Q=1     cpu_batch                total     29.169 ms  per query   29.1689 ms  verified
+N=1000000  D=128  Q=1     gpu_v2_opt_loop          total     31.055 ms  per query   31.0555 ms  verified
+N=1000000  D=128  Q=1     gpu_resident_threadrow   total      2.763 ms  per query    2.7630 ms  verified
+N=1000000  D=128  Q=1     gpu_resident             total      1.604 ms  per query    1.6040 ms  verified
+N=1000000  D=128  Q=1     speedup gpu_resident vs cpu_batch 18.19x, vs cpu_mt_loop 10.49x
+N=1000000  D=128  Q=100   cpu_batch                total    383.218 ms  per query    3.8322 ms  verified
+N=1000000  D=128  Q=100   gpu_resident_threadrow   total    274.694 ms  per query    2.7469 ms  verified
+N=1000000  D=128  Q=100   gpu_resident             total     21.794 ms  per query    0.2179 ms  verified
+N=1000000  D=128  Q=100   speedup gpu_resident vs cpu_batch 17.58x
+
+N=3000000 D=128: GpuIndex build (one-time upload of X) median 156.35 ms
+N=3000000  D=128  Q=1     cpu_mt_loop              total     92.587 ms  per query   92.5873 ms  verified
+N=3000000  D=128  Q=1     cpu_batch                total     83.348 ms  per query   83.3483 ms  verified
+N=3000000  D=128  Q=1     gpu_v2_opt_loop          total     91.392 ms  per query   91.3916 ms  verified
+N=3000000  D=128  Q=1     gpu_resident_threadrow   total      8.204 ms  per query    8.2043 ms  verified
+N=3000000  D=128  Q=1     gpu_resident             total      4.748 ms  per query    4.7483 ms  verified
+N=3000000  D=128  Q=1     speedup gpu_resident vs cpu_batch 17.55x, vs cpu_mt_loop 19.50x
+N=3000000  D=128  Q=100   cpu_batch                total   1120.850 ms  per query   11.2085 ms  verified
+N=3000000  D=128  Q=100   gpu_resident_threadrow   total    823.516 ms  per query    8.2352 ms  verified
+N=3000000  D=128  Q=100   gpu_resident             total    100.400 ms  per query    1.0040 ms  verified
+N=3000000  D=128  Q=100   speedup gpu_resident vs cpu_batch 11.16x
+
+CSV written to bench/results/pcie_x16_repro/review/scaling_resident.csv. Verification failures: 0

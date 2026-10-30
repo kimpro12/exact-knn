@@ -1,0 +1,361 @@
+mode,N,D,k,Q,seed,repeat,run_index,total_ms,per_query_ms,gpu_ms,verified,gpu_name,notes
+gpu_index_build,1000,128,10,0,42,5,0,0.096239,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+gpu_index_build,1000,128,10,0,42,5,1,0.091399,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+gpu_index_build,1000,128,10,0,42,5,2,0.093979,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+gpu_index_build,1000,128,10,0,42,5,3,0.089649,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+gpu_index_build,1000,128,10,0,42,5,4,0.091989,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+cpu_mt_loop,1000,128,10,1,42,5,0,0.081219,0.081219,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_mt_loop,1000,128,10,1,42,5,1,0.078369,0.078369,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_mt_loop,1000,128,10,1,42,5,2,0.077979,0.077979,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_mt_loop,1000,128,10,1,42,5,3,0.077549,0.077549,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_mt_loop,1000,128,10,1,42,5,4,0.077239,0.077239,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_batch,1000,128,10,1,42,5,0,0.026629,0.026629,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,1000,128,10,1,42,5,1,0.02628,0.02628,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,1000,128,10,1,42,5,2,0.0261,0.0261,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,1000,128,10,1,42,5,3,0.026059,0.026059,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,1000,128,10,1,42,5,4,0.02584,0.02584,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+gpu_v2_opt_loop,1000,128,10,1,42,5,0,0.095079,0.095079,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_v2_opt_loop,1000,128,10,1,42,5,1,0.089379,0.089379,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_v2_opt_loop,1000,128,10,1,42,5,2,0.097259,0.097259,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_v2_opt_loop,1000,128,10,1,42,5,3,0.094279,0.094279,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_v2_opt_loop,1000,128,10,1,42,5,4,0.088509,0.088509,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_resident_threadrow,1000,128,10,1,42,5,0,0.055449,0.055449,0.045344,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,1000,128,10,1,42,5,1,0.05084,0.05084,0.045408,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,1000,128,10,1,42,5,2,0.050079,0.050079,0.044960,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,1000,128,10,1,42,5,3,0.05302,0.05302,0.045280,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,1000,128,10,1,42,5,4,0.055739,0.055739,0.045184,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident,1000,128,10,1,42,5,0,0.02547,0.02547,0.019776,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,1000,128,10,1,42,5,1,0.02585,0.02585,0.020608,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,1000,128,10,1,42,5,2,0.02578,0.02578,0.020640,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,1000,128,10,1,42,5,3,0.02554,0.02554,0.019776,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,1000,128,10,1,42,5,4,0.02609,0.02609,0.020928,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+cpu_batch,1000,128,10,100,42,5,0,1.38085,0.0138085,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,1000,128,10,100,42,5,1,1.38435,0.0138435,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,1000,128,10,100,42,5,2,1.3808,0.013808,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,1000,128,10,100,42,5,3,1.38144,0.0138144,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,1000,128,10,100,42,5,4,1.38006,0.0138006,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+gpu_resident_threadrow,1000,128,10,100,42,5,0,0.338426,0.00338426,0.329920,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,1000,128,10,100,42,5,1,0.338136,0.00338136,0.329408,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,1000,128,10,100,42,5,2,0.337436,0.00337436,0.328992,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,1000,128,10,100,42,5,3,0.337266,0.00337266,0.329152,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,1000,128,10,100,42,5,4,0.337756,0.00337756,0.329760,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident,1000,128,10,100,42,5,0,0.07615,0.0007615,0.067456,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,1000,128,10,100,42,5,1,0.075939,0.00075939,0.067712,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,1000,128,10,100,42,5,2,0.079009,0.00079009,0.066624,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,1000,128,10,100,42,5,3,0.080089,0.00080089,0.067264,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,1000,128,10,100,42,5,4,0.073729,0.00073729,0.065696,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_index_build,3000,128,10,0,42,5,0,0.149999,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+gpu_index_build,3000,128,10,0,42,5,1,0.145458,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+gpu_index_build,3000,128,10,0,42,5,2,0.150688,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+gpu_index_build,3000,128,10,0,42,5,3,0.144519,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+gpu_index_build,3000,128,10,0,42,5,4,0.144158,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+cpu_mt_loop,3000,128,10,1,42,5,0,0.231237,0.231237,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_mt_loop,3000,128,10,1,42,5,1,0.220648,0.220648,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_mt_loop,3000,128,10,1,42,5,2,0.218437,0.218437,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_mt_loop,3000,128,10,1,42,5,3,0.222128,0.222128,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_mt_loop,3000,128,10,1,42,5,4,0.217537,0.217537,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_batch,3000,128,10,1,42,5,0,0.100969,0.100969,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,3000,128,10,1,42,5,1,0.092238,0.092238,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,3000,128,10,1,42,5,2,0.088459,0.088459,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,3000,128,10,1,42,5,3,0.0793,0.0793,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,3000,128,10,1,42,5,4,0.0772,0.0772,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+gpu_v2_opt_loop,3000,128,10,1,42,5,0,0.171578,0.171578,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_v2_opt_loop,3000,128,10,1,42,5,1,0.173318,0.173318,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_v2_opt_loop,3000,128,10,1,42,5,2,0.169928,0.169928,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_v2_opt_loop,3000,128,10,1,42,5,3,0.175298,0.175298,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_v2_opt_loop,3000,128,10,1,42,5,4,0.172168,0.172168,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_resident_threadrow,3000,128,10,1,42,5,0,0.051069,0.051069,0.045344,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,3000,128,10,1,42,5,1,0.05033,0.05033,0.045024,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,3000,128,10,1,42,5,2,0.050609,0.050609,0.045408,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,3000,128,10,1,42,5,3,0.04951,0.04951,0.044352,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,3000,128,10,1,42,5,4,0.049719,0.049719,0.044416,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident,3000,128,10,1,42,5,0,0.026129,0.026129,0.020608,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,3000,128,10,1,42,5,1,0.03347,0.03347,0.028288,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,3000,128,10,1,42,5,2,0.033339,0.033339,0.028064,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,3000,128,10,1,42,5,3,0.02676,0.02676,0.020832,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,3000,128,10,1,42,5,4,0.03401,0.03401,0.028960,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+cpu_batch,3000,128,10,100,42,5,0,1.66372,0.0166372,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,3000,128,10,100,42,5,1,1.47958,0.0147958,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,3000,128,10,100,42,5,2,1.5951,0.015951,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,3000,128,10,100,42,5,3,1.46882,0.0146882,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,3000,128,10,100,42,5,4,1.67551,0.0167551,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+gpu_resident_threadrow,3000,128,10,100,42,5,0,0.888299,0.00888299,0.879296,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,3000,128,10,100,42,5,1,0.89644,0.0089644,0.887584,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,3000,128,10,100,42,5,2,0.886601,0.00886601,0.878464,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,3000,128,10,100,42,5,3,0.89561,0.0089561,0.886880,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,3000,128,10,100,42,5,4,0.89507,0.0089507,0.886784,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident,3000,128,10,100,42,5,0,0.100469,0.00100469,0.091968,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,3000,128,10,100,42,5,1,0.099879,0.00099879,0.091136,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,3000,128,10,100,42,5,2,0.100159,0.00100159,0.091840,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,3000,128,10,100,42,5,3,0.100079,0.00100079,0.091520,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,3000,128,10,100,42,5,4,0.099518,0.00099518,0.091296,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_index_build,10000,128,10,0,42,5,0,0.375006,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+gpu_index_build,10000,128,10,0,42,5,1,0.374176,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+gpu_index_build,10000,128,10,0,42,5,2,0.375785,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+gpu_index_build,10000,128,10,0,42,5,3,0.373306,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+gpu_index_build,10000,128,10,0,42,5,4,0.375056,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+cpu_mt_loop,10000,128,10,1,42,5,0,0.303327,0.303327,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_mt_loop,10000,128,10,1,42,5,1,0.329386,0.329386,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_mt_loop,10000,128,10,1,42,5,2,0.289727,0.289727,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_mt_loop,10000,128,10,1,42,5,3,0.279867,0.279867,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_mt_loop,10000,128,10,1,42,5,4,0.280556,0.280556,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_batch,10000,128,10,1,42,5,0,0.279997,0.279997,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,10000,128,10,1,42,5,1,0.294866,0.294866,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,10000,128,10,1,42,5,2,0.284787,0.284787,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,10000,128,10,1,42,5,3,0.289507,0.289507,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,10000,128,10,1,42,5,4,0.295507,0.295507,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+gpu_v2_opt_loop,10000,128,10,1,42,5,0,0.416805,0.416805,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_v2_opt_loop,10000,128,10,1,42,5,1,0.424016,0.424016,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_v2_opt_loop,10000,128,10,1,42,5,2,0.419175,0.419175,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_v2_opt_loop,10000,128,10,1,42,5,3,0.415825,0.415825,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_v2_opt_loop,10000,128,10,1,42,5,4,0.420525,0.420525,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_resident_threadrow,10000,128,10,1,42,5,0,0.079259,0.079259,0.073504,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,10000,128,10,1,42,5,1,0.078669,0.078669,0.072832,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,10000,128,10,1,42,5,2,0.076669,0.076669,0.071456,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,10000,128,10,1,42,5,3,0.077459,0.077459,0.072224,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,10000,128,10,1,42,5,4,0.07866,0.07866,0.072832,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident,10000,128,10,1,42,5,0,0.052219,0.052219,0.047072,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,10000,128,10,1,42,5,1,0.05367,0.05367,0.047936,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,10000,128,10,1,42,5,2,0.054379,0.054379,0.049280,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,10000,128,10,1,42,5,3,0.052939,0.052939,0.047648,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,10000,128,10,1,42,5,4,0.05182,0.05182,0.046752,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+cpu_batch,10000,128,10,100,42,5,0,2.81352,0.0281352,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,10000,128,10,100,42,5,1,2.65301,0.0265301,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,10000,128,10,100,42,5,2,2.65063,0.0265063,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,10000,128,10,100,42,5,3,2.79418,0.0279418,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,10000,128,10,100,42,5,4,2.47795,0.0247795,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+gpu_resident_threadrow,10000,128,10,100,42,5,0,2.78012,0.0278012,2.770208,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,10000,128,10,100,42,5,1,2.77899,0.0277899,2.769088,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,10000,128,10,100,42,5,2,2.77854,0.0277854,2.769728,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,10000,128,10,100,42,5,3,2.78081,0.0278081,2.771104,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,10000,128,10,100,42,5,4,2.78493,0.0278493,2.775648,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident,10000,128,10,100,42,5,0,0.250677,0.00250677,0.242272,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,10000,128,10,100,42,5,1,0.249087,0.00249087,0.240736,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,10000,128,10,100,42,5,2,0.244477,0.00244477,0.235904,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,10000,128,10,100,42,5,3,0.250407,0.00250407,0.242336,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,10000,128,10,100,42,5,4,0.248437,0.00248437,0.240416,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_index_build,30000,128,10,0,42,5,0,1.08544,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+gpu_index_build,30000,128,10,0,42,5,1,1.08354,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+gpu_index_build,30000,128,10,0,42,5,2,1.0884,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+gpu_index_build,30000,128,10,0,42,5,3,1.08918,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+gpu_index_build,30000,128,10,0,42,5,4,1.08223,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+cpu_mt_loop,30000,128,10,1,42,5,0,0.490485,0.490485,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_mt_loop,30000,128,10,1,42,5,1,0.490174,0.490174,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_mt_loop,30000,128,10,1,42,5,2,0.490095,0.490095,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_mt_loop,30000,128,10,1,42,5,3,0.484255,0.484255,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_mt_loop,30000,128,10,1,42,5,4,0.486814,0.486814,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_batch,30000,128,10,1,42,5,0,0.529284,0.529284,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,30000,128,10,1,42,5,1,0.511374,0.511374,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,30000,128,10,1,42,5,2,0.471405,0.471405,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,30000,128,10,1,42,5,3,0.489044,0.489044,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,30000,128,10,1,42,5,4,0.480515,0.480515,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+gpu_v2_opt_loop,30000,128,10,1,42,5,0,0.89396,0.89396,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_v2_opt_loop,30000,128,10,1,42,5,1,0.88014,0.88014,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_v2_opt_loop,30000,128,10,1,42,5,2,0.89301,0.89301,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_v2_opt_loop,30000,128,10,1,42,5,3,0.89907,0.89907,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_v2_opt_loop,30000,128,10,1,42,5,4,0.90637,0.90637,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_resident_threadrow,30000,128,10,1,42,5,0,0.134738,0.134738,0.128864,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,30000,128,10,1,42,5,1,0.134829,0.134829,0.129248,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,30000,128,10,1,42,5,2,0.137478,0.137478,0.131616,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,30000,128,10,1,42,5,3,0.129699,0.129699,0.124480,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,30000,128,10,1,42,5,4,0.132398,0.132398,0.127200,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident,30000,128,10,1,42,5,0,0.088159,0.088159,0.082816,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,30000,128,10,1,42,5,1,0.081509,0.081509,0.076256,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,30000,128,10,1,42,5,2,0.090099,0.090099,0.083968,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,30000,128,10,1,42,5,3,0.081899,0.081899,0.076096,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,30000,128,10,1,42,5,4,0.086929,0.086929,0.081536,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+cpu_batch,30000,128,10,100,42,5,0,5.67214,0.0567214,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,30000,128,10,100,42,5,1,6.0171,0.060171,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,30000,128,10,100,42,5,2,7.78673,0.0778673,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,30000,128,10,100,42,5,3,7.98814,0.0798814,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,30000,128,10,100,42,5,4,7.88419,0.0788419,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+gpu_resident_threadrow,30000,128,10,100,42,5,0,8.18108,0.0818108,8.171200,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,30000,128,10,100,42,5,1,8.17915,0.0817915,8.169696,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,30000,128,10,100,42,5,2,8.17542,0.0817542,8.166208,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,30000,128,10,100,42,5,3,8.17464,0.0817464,8.166240,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,30000,128,10,100,42,5,4,8.17523,0.0817523,8.166624,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident,30000,128,10,100,42,5,0,0.579703,0.00579703,0.570784,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,30000,128,10,100,42,5,1,0.579273,0.00579273,0.570752,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,30000,128,10,100,42,5,2,0.578133,0.00578133,0.569600,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,30000,128,10,100,42,5,3,0.581423,0.00581423,0.572704,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,30000,128,10,100,42,5,4,0.578443,0.00578443,0.569760,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_index_build,100000,128,10,0,42,5,0,4.65194,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+gpu_index_build,100000,128,10,0,42,5,1,4.69964,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+gpu_index_build,100000,128,10,0,42,5,2,4.70658,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+gpu_index_build,100000,128,10,0,42,5,3,4.71698,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+gpu_index_build,100000,128,10,0,42,5,4,4.70188,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+cpu_mt_loop,100000,128,10,1,42,5,0,1.6606,1.6606,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_mt_loop,100000,128,10,1,42,5,1,1.64453,1.64453,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_mt_loop,100000,128,10,1,42,5,2,1.64633,1.64633,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_mt_loop,100000,128,10,1,42,5,3,1.65165,1.65165,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_mt_loop,100000,128,10,1,42,5,4,1.74619,1.74619,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_batch,100000,128,10,1,42,5,0,2.31974,2.31974,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,100000,128,10,1,42,5,1,2.42649,2.42649,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,100000,128,10,1,42,5,2,2.37491,2.37491,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,100000,128,10,1,42,5,3,2.42358,2.42358,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,100000,128,10,1,42,5,4,2.42182,2.42182,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+gpu_v2_opt_loop,100000,128,10,1,42,5,0,3.71645,3.71645,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_v2_opt_loop,100000,128,10,1,42,5,1,3.69363,3.69363,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_v2_opt_loop,100000,128,10,1,42,5,2,3.47952,3.47952,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_v2_opt_loop,100000,128,10,1,42,5,3,3.41428,3.41428,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_v2_opt_loop,100000,128,10,1,42,5,4,3.32342,3.32342,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_resident_threadrow,100000,128,10,1,42,5,0,0.313916,0.313916,0.307392,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,100000,128,10,1,42,5,1,0.307297,0.307297,0.301344,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,100000,128,10,1,42,5,2,0.307076,0.307076,0.301728,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,100000,128,10,1,42,5,3,0.311237,0.311237,0.305568,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,100000,128,10,1,42,5,4,0.308406,0.308406,0.303136,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident,100000,128,10,1,42,5,0,0.195568,0.195568,0.190272,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,100000,128,10,1,42,5,1,0.195948,0.195948,0.190464,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,100000,128,10,1,42,5,2,0.194468,0.194468,0.189312,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,100000,128,10,1,42,5,3,0.189488,0.189488,0.184096,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,100000,128,10,1,42,5,4,0.188498,0.188498,0.183008,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+cpu_batch,100000,128,10,100,42,5,0,38.5237,0.385237,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,100000,128,10,100,42,5,1,19.6938,0.196938,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,100000,128,10,100,42,5,2,19.0307,0.190307,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,100000,128,10,100,42,5,3,62.2619,0.622619,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,100000,128,10,100,42,5,4,20.3402,0.203402,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+gpu_resident_threadrow,100000,128,10,100,42,5,0,27.3938,0.273938,27.383327,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,100000,128,10,100,42,5,1,27.3973,0.273973,27.388321,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,100000,128,10,100,42,5,2,27.4161,0.274161,27.407295,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,100000,128,10,100,42,5,3,27.3868,0.273868,27.377983,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,100000,128,10,100,42,5,4,27.4164,0.274164,27.407713,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident,100000,128,10,100,42,5,0,1.73899,0.0173899,1.730208,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,100000,128,10,100,42,5,1,1.73911,0.0173911,1.730720,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,100000,128,10,100,42,5,2,1.74023,0.0174023,1.731840,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,100000,128,10,100,42,5,3,1.74213,0.0174213,1.733216,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,100000,128,10,100,42,5,4,1.74126,0.0174126,1.732352,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_index_build,300000,128,10,0,42,5,0,15.457,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+gpu_index_build,300000,128,10,0,42,5,1,15.3874,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+gpu_index_build,300000,128,10,0,42,5,2,15.365,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+gpu_index_build,300000,128,10,0,42,5,3,15.366,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+gpu_index_build,300000,128,10,0,42,5,4,15.3782,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+cpu_mt_loop,300000,128,10,1,42,5,0,5.5816,5.5816,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_mt_loop,300000,128,10,1,42,5,1,5.6469,5.6469,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_mt_loop,300000,128,10,1,42,5,2,3.97523,3.97523,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_mt_loop,300000,128,10,1,42,5,3,4.27212,4.27212,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_mt_loop,300000,128,10,1,42,5,4,4.71937,4.71937,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_batch,300000,128,10,1,42,5,0,8.37397,8.37397,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,300000,128,10,1,42,5,1,8.27949,8.27949,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,300000,128,10,1,42,5,2,8.33106,8.33106,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,300000,128,10,1,42,5,3,8.27181,8.27181,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,300000,128,10,1,42,5,4,8.31314,8.31314,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+gpu_v2_opt_loop,300000,128,10,1,42,5,0,9.48351,9.48351,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_v2_opt_loop,300000,128,10,1,42,5,1,9.43904,9.43904,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_v2_opt_loop,300000,128,10,1,42,5,2,9.3954,9.3954,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_v2_opt_loop,300000,128,10,1,42,5,3,9.37354,9.37354,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_v2_opt_loop,300000,128,10,1,42,5,4,9.37668,9.37668,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_resident_threadrow,300000,128,10,1,42,5,0,0.8637,0.8637,0.856832,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,300000,128,10,1,42,5,1,0.86359,0.86359,0.858240,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,300000,128,10,1,42,5,2,0.851501,0.851501,0.846016,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,300000,128,10,1,42,5,3,0.86049,0.86049,0.855232,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,300000,128,10,1,42,5,4,0.86087,0.86087,0.855200,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident,300000,128,10,1,42,5,0,0.503474,0.503474,0.498368,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,300000,128,10,1,42,5,1,0.504724,0.504724,0.499488,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,300000,128,10,1,42,5,2,0.507465,0.507465,0.502176,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,300000,128,10,1,42,5,3,0.506195,0.506195,0.500544,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,300000,128,10,1,42,5,4,0.511304,0.511304,0.506240,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+cpu_batch,300000,128,10,100,42,5,0,98.7255,0.987255,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,300000,128,10,100,42,5,1,103.534,1.03534,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,300000,128,10,100,42,5,2,102.948,1.02948,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,300000,128,10,100,42,5,3,101.229,1.01229,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,300000,128,10,100,42,5,4,115.964,1.15964,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+gpu_resident_threadrow,300000,128,10,100,42,5,0,82.3007,0.823007,82.290207,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,300000,128,10,100,42,5,1,82.2395,0.822395,82.229759,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,300000,128,10,100,42,5,2,82.206,0.82206,82.195358,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,300000,128,10,100,42,5,3,82.2242,0.822242,82.214302,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,300000,128,10,100,42,5,4,82.2726,0.822726,82.262016,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident,300000,128,10,100,42,5,0,4.78876,0.0478876,4.780448,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,300000,128,10,100,42,5,1,4.79232,0.0479232,4.784192,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,300000,128,10,100,42,5,2,4.79161,0.0479161,4.781952,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,300000,128,10,100,42,5,3,4.78871,0.0478871,4.780064,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,300000,128,10,100,42,5,4,4.78654,0.0478654,4.777504,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_index_build,1000000,128,10,0,42,5,0,52.5022,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+gpu_index_build,1000000,128,10,0,42,5,1,52.0653,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+gpu_index_build,1000000,128,10,0,42,5,2,52.01,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+gpu_index_build,1000000,128,10,0,42,5,3,51.9596,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+gpu_index_build,1000000,128,10,0,42,5,4,51.8807,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+cpu_mt_loop,1000000,128,10,1,42,5,0,17.2466,17.2466,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_mt_loop,1000000,128,10,1,42,5,1,16.461,16.461,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_mt_loop,1000000,128,10,1,42,5,2,15.6423,15.6423,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_mt_loop,1000000,128,10,1,42,5,3,16.818,16.818,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_mt_loop,1000000,128,10,1,42,5,4,57.9891,57.9891,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_batch,1000000,128,10,1,42,5,0,28.9943,28.9943,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,1000000,128,10,1,42,5,1,29.191,29.191,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,1000000,128,10,1,42,5,2,29.1689,29.1689,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,1000000,128,10,1,42,5,3,29.0221,29.0221,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,1000000,128,10,1,42,5,4,29.1806,29.1806,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+gpu_v2_opt_loop,1000000,128,10,1,42,5,0,31.0051,31.0051,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_v2_opt_loop,1000000,128,10,1,42,5,1,30.9711,30.9711,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_v2_opt_loop,1000000,128,10,1,42,5,2,31.0641,31.0641,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_v2_opt_loop,1000000,128,10,1,42,5,3,31.0555,31.0555,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_v2_opt_loop,1000000,128,10,1,42,5,4,31.0857,31.0857,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_resident_threadrow,1000000,128,10,1,42,5,0,2.76306,2.76306,2.756960,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,1000000,128,10,1,42,5,1,2.76303,2.76303,2.757536,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,1000000,128,10,1,42,5,2,2.75975,2.75975,2.754336,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,1000000,128,10,1,42,5,3,2.76103,2.76103,2.755168,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,1000000,128,10,1,42,5,4,2.76371,2.76371,2.758464,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident,1000000,128,10,1,42,5,0,1.60992,1.60992,1.604736,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,1000000,128,10,1,42,5,1,1.60434,1.60434,1.598624,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,1000000,128,10,1,42,5,2,1.60386,1.60386,1.598528,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,1000000,128,10,1,42,5,3,1.60396,1.60396,1.598688,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,1000000,128,10,1,42,5,4,1.60228,1.60228,1.596800,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+cpu_batch,1000000,128,10,100,42,5,0,389.473,3.89473,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,1000000,128,10,100,42,5,1,385.464,3.85464,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,1000000,128,10,100,42,5,2,326.747,3.26747,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,1000000,128,10,100,42,5,3,383.218,3.83218,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,1000000,128,10,100,42,5,4,382.437,3.82437,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+gpu_resident_threadrow,1000000,128,10,100,42,5,0,274.225,2.74225,274.213379,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,1000000,128,10,100,42,5,1,274.694,2.74694,274.683838,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,1000000,128,10,100,42,5,2,274.538,2.74538,274.527863,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,1000000,128,10,100,42,5,3,274.732,2.74732,274.722565,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,1000000,128,10,100,42,5,4,274.779,2.74779,274.768646,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident,1000000,128,10,100,42,5,0,21.7937,0.217937,21.784000,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,1000000,128,10,100,42,5,1,21.8356,0.218356,21.825184,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,1000000,128,10,100,42,5,2,21.8247,0.218247,21.814337,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,1000000,128,10,100,42,5,3,21.705,0.21705,21.695040,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,1000000,128,10,100,42,5,4,21.6976,0.216976,21.687872,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_index_build,3000000,128,10,0,42,5,0,156.344,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+gpu_index_build,3000000,128,10,0,42,5,1,156.514,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+gpu_index_build,3000000,128,10,0,42,5,2,156.351,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+gpu_index_build,3000000,128,10,0,42,5,3,156.234,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+gpu_index_build,3000000,128,10,0,42,5,4,156.795,,,n/a,NVIDIA GeForce RTX 3060,one-time: validate X + cudaMalloc + H2D of X (pageable)
+cpu_mt_loop,3000000,128,10,1,42,5,0,96.5157,96.5157,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_mt_loop,3000000,128,10,1,42,5,1,92.5873,92.5873,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_mt_loop,3000000,128,10,1,42,5,2,94.8203,94.8203,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_mt_loop,3000000,128,10,1,42,5,3,89.5752,89.5752,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_mt_loop,3000000,128,10,1,42,5,4,47.0758,47.0758,,yes,NVIDIA GeForce RTX 3060,one knn_cpu_mt call per query; threads=12
+cpu_batch,3000000,128,10,1,42,5,0,83.5772,83.5772,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,3000000,128,10,1,42,5,1,82.4388,82.4388,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,3000000,128,10,1,42,5,2,82.5814,82.5814,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,3000000,128,10,1,42,5,3,83.3483,83.3483,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,3000000,128,10,1,42,5,4,85.1028,85.1028,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+gpu_v2_opt_loop,3000000,128,10,1,42,5,0,91.4388,91.4388,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_v2_opt_loop,3000000,128,10,1,42,5,1,91.3793,91.3793,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_v2_opt_loop,3000000,128,10,1,42,5,2,91.3483,91.3483,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_v2_opt_loop,3000000,128,10,1,42,5,3,91.4846,91.4846,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_v2_opt_loop,3000000,128,10,1,42,5,4,91.3916,91.3916,,yes,NVIDIA GeForce RTX 3060,spec-style: X re-uploaded for every query (V2-opt)
+gpu_resident_threadrow,3000000,128,10,1,42,5,0,8.19566,8.19566,8.189472,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,3000000,128,10,1,42,5,1,8.21008,8.21008,8.204384,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,3000000,128,10,1,42,5,2,8.20271,8.20271,8.196928,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,3000000,128,10,1,42,5,3,8.20433,8.20433,8.199072,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,3000000,128,10,1,42,5,4,8.20852,8.20852,8.203328,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident,3000000,128,10,1,42,5,0,4.74709,4.74709,4.741536,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,3000000,128,10,1,42,5,1,4.74827,4.74827,4.743040,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,3000000,128,10,1,42,5,2,4.75473,4.75473,4.749248,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,3000000,128,10,1,42,5,3,4.74724,4.74724,4.741632,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,3000000,128,10,1,42,5,4,4.75313,4.75313,4.747488,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+cpu_batch,3000000,128,10,100,42,5,0,1167.5,11.675,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,3000000,128,10,100,42,5,1,1117.91,11.1791,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,3000000,128,10,100,42,5,2,1119.31,11.1931,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,3000000,128,10,100,42,5,3,1167.9,11.679,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+cpu_batch,3000000,128,10,100,42,5,4,1120.85,11.2085,,yes,NVIDIA GeForce RTX 3060,all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads; threads=12
+gpu_resident_threadrow,3000000,128,10,100,42,5,0,824.246,8.24246,824.238037,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,3000000,128,10,100,42,5,1,823.521,8.23521,823.514771,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,3000000,128,10,100,42,5,2,823.397,8.23397,823.385315,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,3000000,128,10,100,42,5,3,823.308,8.23308,823.297668,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident_threadrow,3000000,128,10,100,42,5,4,823.516,8.23516,823.507263,yes,NVIDIA GeForce RTX 3060,X resident; spec thread-per-row distance kernel; batched top-k
+gpu_resident,3000000,128,10,100,42,5,0,101.074,1.01074,101.063103,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,3000000,128,10,100,42,5,1,100.4,1.004,100.388382,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,3000000,128,10,100,42,5,2,100.359,1.00359,100.348579,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,3000000,128,10,100,42,5,3,100.383,1.00383,100.372803,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
+gpu_resident,3000000,128,10,100,42,5,4,100.403,1.00403,100.393219,yes,NVIDIA GeForce RTX 3060,X resident; warp-per-row (Q<8) or tiled (Q>=8) distance; batched top-k
