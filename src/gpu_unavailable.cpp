@@ -7,6 +7,7 @@
 #include "gpu_info.hpp"
 #include "knn_api.hpp"
 #include "knn_gpu_opt.hpp"
+#include "knn_resident.hpp"
 
 namespace knn {
 
@@ -40,6 +41,19 @@ void set_chunk_bytes(std::size_t) {}
 std::size_t chunk_bytes() { return 0; }
 void release_gpu_opt_resources() {}
 }  // namespace opt
+
+namespace resident {
+struct GpuIndex::Impl {};
+GpuIndex::GpuIndex(const std::vector<float>&, int, int) { no_cuda("resident::GpuIndex"); }
+GpuIndex::~GpuIndex() = default;
+int GpuIndex::size() const { return 0; }
+int GpuIndex::dim() const { return 0; }
+std::vector<std::vector<Neighbor>> GpuIndex::search(const std::vector<float>&, int, int, double*) const {
+    no_cuda("resident::GpuIndex::search");
+}
+void GpuIndex::set_distance_kernel(int) {}
+void GpuIndex::set_max_query_batch(int) {}
+}  // namespace resident
 
 namespace detail {
 bool gpu_available(std::string* reason) {

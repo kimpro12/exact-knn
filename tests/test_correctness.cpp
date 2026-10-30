@@ -19,6 +19,7 @@
 #include "gpu_info.hpp"
 #include "knn_api.hpp"
 #include "knn_gpu_opt.hpp"
+#include "knn_resident.hpp"
 
 namespace knn_tests {
 namespace {
@@ -437,6 +438,80 @@ void t14_opt_chunking(Ctx& c) {
     knn::opt::set_chunk_bytes(saved);
 }
 
+void t15_resident(Ctx& c) {
+    // Resident/batched extension: every query of a batch must equal the oracle (exact grid
+    // data), across all distance kernels, partial tiles, query sub-batches and selection
+    // stages. The batched CPU counterpart is checked the same way.
+    struct Cfg { int N, D, k, nq; };
+    const Cfg cfgs[] = {{20, 4, 20, 3}, {257, 8, 10, 9}, {10007, 16, 32, 70}, {100000, 16, 10, 5}, {4097, 33, 16, 65}};
+    for (const Cfg& w : cfgs) {
+        const Vec X = knn::datagen::grid(static_cast<std::size_t>(w.N) * w.D, knn::datagen::x_seed(c.seed) + 15);
+        const Vec Q = knn::datagen::grid(static_cast<std::size_t>(w.nq) * w.D, knn::datagen::q_seed(c.seed) + 15);
+        std::vector<Result> ref;
+        for (int qi = 0; qi < w.nq; ++qi)
+            ref.push_back(oracle(X, Vec(Q.begin() + qi * w.D, Q.begin() + (qi + 1) * w.D), w.N, w.D, w.k));
+        auto check_all = [&](const std::vector<Result>& got) {
+            if (static_cast<int>(got.size()) != w.nq) return std::string("wrong number of result lists");
+            for (int qi = 0; qi < w.nq; ++qi) {
+                const std::string e = exact(got[qi], ref[qi], w.N, w.k);
+                if (!e.empty()) return "query " + std::to_string(qi) + ": " + e;
+            }
+            return std::string();
+        };
+        const std::string seed = std::to_string(c.seed) + "/q" + std::to_string(w.nq);
+        {
+            Case cs{"T15", "cpu_batch_knn, all queries vs oracle", seed, w.N, w.D, w.k};
+            std::string err;
+            try {
+                err = check_all(knn::resident::cpu_batch_knn(X, Q, w.N, w.D, w.nq, w.k, 5));
+            } catch (const std::exception& e) {
+                err = std::string("unexpected exception: ") + e.what();
+            }
+            report(c, cs, "cpu_batch", err);
+        }
+        const char* kname[] = {"auto", "thread-row", "warp-row", "tiled"};
+        for (int kernel = 0; kernel <= 3; ++kernel) {
+            Case cs{"T15", "GpuIndex search, all queries vs oracle", seed, w.N, w.D, w.k};
+            const std::string mode = std::string("res_") + kname[kernel];
+            if (!c.gpu) {
+                report(c, cs, mode.c_str(), c.gpu_reason, true);
+                continue;
+            }
+            std::string err;
+            try {
+                knn::resident::GpuIndex index(X, w.N, w.D);
+                index.set_distance_kernel(kernel);
+                err = check_all(index.search(Q, w.nq, w.k));
+                if (err.empty() && w.nq > 8) {  // force several query sub-batches (last one < 8)
+                    index.set_max_query_batch(w.nq / 2 - 1);
+                    err = check_all(index.search(Q, w.nq, w.k));
+                }
+            } catch (const std::exception& e) {
+                err = std::string("unexpected exception: ") + e.what();
+            }
+            report(c, cs, mode.c_str(), err);
+        }
+    }
+    Case cs{"T15", "GpuIndex rejects k>32, wrong Q size, NaN in Q", "fixture", 100, 4, 33};
+    if (!c.gpu) {
+        report(c, cs, "res_auto", c.gpu_reason, true);
+        return;
+    }
+    std::string err;
+    try {
+        const Vec X = knn::datagen::uniform(400, 5);
+        knn::resident::GpuIndex index(X, 100, 4);
+        Vec Q = knn::datagen::uniform(8, 6);
+        err = expect_invalid([&] { index.search(Q, 2, 33); });
+        if (err.empty()) err = expect_invalid([&] { index.search(Q, 3, 5); });
+        Q[5] = std::numeric_limits<float>::quiet_NaN();
+        if (err.empty()) err = expect_invalid([&] { index.search(Q, 2, 5); });
+    } catch (const std::exception& e) {
+        err = std::string("unexpected exception: ") + e.what();
+    }
+    report(c, cs, "res_auto", err);
+}
+
 void gd_gpu_distances(Ctx& c) {
     // G2: gpu_compute_distances returns all N distances, each within tolerance of the CPU value.
     const int cfg[][2] = {{1, 1}, {5, 2}, {257, 8}, {1003, 16}, {10000, 32}};
@@ -496,6 +571,7 @@ int run_correctness_suite(std::uint64_t seed) {
     t12_invalid_k(c);
     t13_invalid_input(c);
     t14_opt_chunking(c);
+    t15_resident(c);
     gd_gpu_distances(c);
 
     std::printf("== summary: %d PASS, %d FAIL, %d SKIP ==\n", c.pass, c.fail, c.skip);

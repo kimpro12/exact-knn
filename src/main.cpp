@@ -9,10 +9,12 @@
 #include <vector>
 
 #include "benchmark.hpp"
+#include "resident_bench.hpp"
 #include "datagen.hpp"
 #include "gpu_info.hpp"
 #include "knn_api.hpp"
 #include "knn_gpu_opt.hpp"
+#include "knn_resident.hpp"
 #include "test_correctness.hpp"
 
 namespace {
@@ -22,8 +24,11 @@ void usage() {
         "usage:\n"
         "  knn_bench --mode cpu|cpu_mt|gpu_v1|gpu_v1_opt|gpu_v2|gpu_v2_opt [--N 100000] [--D 64] [--k 10] [--seed 42]\n"
         "            [--data uniform|grid] [--warmup 1] [--show 32] [--chunk-bytes N (*_opt modes)]\n"
+        "  knn_bench --mode gpu_resident [--batch 100] [--kernel 0..3] [--N ..] [--D ..] [--k ..]   (extension)\n"
         "  knn_bench --verify [--seed 42]\n"
         "  knn_bench --suite [--repeat 20] [--warmup 3] [--output bench/results.csv] [--vary-k] [--seed 42]\n"
+        "  knn_bench --suite-resident [--repeat 5] [--warmup 1] [--queries 1,10,100,1000]\n"
+        "            [--output bench/results_resident.csv] [--seed 42]   (extension: X resident on GPU)\n"
         "  knn_bench --info");
 }
 
@@ -31,8 +36,10 @@ struct Args {
     std::string mode, data = "uniform", output = "bench/results.csv";
     int N = 100000, D = 64, k = 10, repeat = 20, warmup = -1, show = 32;
     long long chunk_bytes = 0;
+    int batch = 1, kernel = 0;
     std::uint64_t seed = 42;
-    bool verify = false, suite = false, vary_k = false, info = false;
+    bool verify = false, suite = false, vary_k = false, info = false, suite_resident = false;
+    std::string queries = "1,10,100,1000";
 };
 
 long long to_int(const std::string& flag, const char* v) {
@@ -65,16 +72,49 @@ Args parse(int argc, char** argv) {
         else if (f == "--warmup") a.warmup = to_i32(f, val());
         else if (f == "--show") a.show = to_i32(f, val());
         else if (f == "--chunk-bytes") a.chunk_bytes = to_int(f, val());
+        else if (f == "--batch") a.batch = to_i32(f, val());
+        else if (f == "--kernel") a.kernel = to_i32(f, val());
         else if (f == "--repeat") a.repeat = to_i32(f, val());
         else if (f == "--output") a.output = val();
         else if (f == "--verify") a.verify = true;
         else if (f == "--suite") a.suite = true;
+        else if (f == "--suite-resident") a.suite_resident = true;
+        else if (f == "--queries") a.queries = val();
         else if (f == "--vary-k") a.vary_k = true;
         else if (f == "--info") a.info = true;
         else if (f == "--help" || f == "-h") { usage(); std::exit(0); }
         else throw std::invalid_argument("unknown argument: " + f);
     }
     return a;
+}
+
+// Resident extension demo: upload X once, then answer --batch queries in one search call.
+int run_resident(const Args& a) {
+    std::string reason;
+    if (!knn::detail::gpu_available(&reason)) {
+        std::fprintf(stderr, "error: gpu_resident requires a CUDA GPU: %s\n", reason.c_str());
+        return 2;
+    }
+    if (a.N < 1 || a.D < 1 || a.batch < 1) throw std::invalid_argument("--N, --D and --batch must be >= 1");
+    const auto X = knn::datagen::uniform(static_cast<std::size_t>(a.N) * a.D, knn::datagen::x_seed(a.seed));
+    const auto Q = knn::datagen::uniform(static_cast<std::size_t>(a.batch) * a.D, knn::datagen::q_seed(a.seed));
+    auto t0 = std::chrono::steady_clock::now();
+    knn::resident::GpuIndex index(X, a.N, a.D);
+    const double build = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+    index.set_distance_kernel(a.kernel);
+    for (int i = 0; i < (a.warmup >= 0 ? a.warmup : 1); ++i) index.search(Q, a.batch, a.k);
+    double gpu_ms = 0.0;
+    t0 = std::chrono::steady_clock::now();
+    const auto res = index.search(Q, a.batch, a.k, &gpu_ms);
+    const double ms = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
+    std::printf("mode=gpu_resident (extension) N=%d D=%d k=%d batch=%d kernel=%d seed=%llu\n", a.N, a.D, a.k, a.batch,
+                a.kernel, static_cast<unsigned long long>(a.seed));
+    std::printf("query 0:\n%6s %10s %14s\n", "rank", "id", "dist2");
+    for (std::size_t r = 0; r < res[0].size() && static_cast<int>(r) < a.show; ++r)
+        std::printf("%6zu %10d %14.8g\n", r, res[0][r].id, res[0][r].distance2);
+    std::printf("index_build_ms=%.3f (one-time upload)  search_ms=%.4f for %d queries (%.4f ms/query)  gpu_events_ms=%.4f\n",
+                build, ms, a.batch, ms / a.batch, gpu_ms);
+    return 0;
 }
 
 int run_single(const Args& a) {
@@ -142,6 +182,15 @@ int main(int argc, char** argv) {
             return 0;
         }
         if (a.verify) return knn_tests::run_correctness_suite(a.seed) == 0 ? 0 : 1;
+        if (a.suite_resident) {
+            knn_bench::ResidentOptions o;
+            o.repeat = a.repeat == 20 ? 5 : a.repeat;
+            o.warmup = a.warmup >= 0 ? a.warmup : 1;
+            o.output = a.output == "bench/results.csv" ? "bench/results_resident.csv" : a.output;
+            o.seed = a.seed;
+            o.queries = a.queries;
+            return knn_bench::run_resident_suite(o);
+        }
         if (a.suite) {
             knn_bench::SuiteOptions o;
             o.repeat = a.repeat;
@@ -151,6 +200,7 @@ int main(int argc, char** argv) {
             o.seed = a.seed;
             return knn_bench::run_benchmark_suite(o);
         }
+        if (a.mode == "gpu_resident") return run_resident(a);
         if (!a.mode.empty()) return run_single(a);
         usage();
         return 2;
