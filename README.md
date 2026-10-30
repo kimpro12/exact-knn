@@ -140,6 +140,18 @@ Với N=100k, D=64, speedup lần lượt là 6.1× / 5.5× / 15.1× / 23.9×. N
 
 Tính đúng: test T15 so mọi query của batch với oracle, chạy với cả 4 kernel, với tile và batch query bị cắt lẻ. Mọi lần chạy trong benchmark đều được verify. `compute-sanitizer` báo 36/36 lần chạy 0 lỗi (`resident/sanitizer_resident.txt`).
 
+## Trả lời phản biện
+
+[`bench/results/pcie_x16/review/REVIEW.md`](bench/results/pcie_x16/review/REVIEW.md) tổng hợp số đo thật cho các câu hỏi phản biện thường gặp:
+- so sánh với **FAISS** CPU/GPU làm thước đo bên ngoài;
+- hiệu suất kernel so với giới hạn phần cứng (kernel warp-per-row đạt **93% băng thông đỉnh**);
+- quét N từ 1k đến 3M để tìm điểm GPU bắt đầu thắng;
+- độ ổn định qua 4 seed, kèm p5/p95;
+- **kết quả exact đến từng bit ở N = 1M** cho cả 7 mode;
+- xung nhịp GPU.
+
+Chạy lại bằng `scripts/run_review_experiments.sh` rồi `scripts/review_report.py`.
+
 ## Phương pháp đo (công bằng)
 
 - **End-to-end** = `std::chrono::steady_clock` đo từ ngay trước lời gọi API đến khi vector kết quả đã về CPU. Bao gồm validate input, cấp phát, H2D, kernel, D2H, đồng bộ và Top-k CPU (với V1). **Không** tính thời gian sinh dữ liệu và không chạy oracle trong cửa sổ đo.

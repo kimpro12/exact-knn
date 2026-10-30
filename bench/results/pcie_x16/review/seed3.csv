@@ -1,0 +1,211 @@
+mode,N,D,k,seed,repeat,run_index,end_to_end_ms,h2d_ms,distance_ms,topk_ms,d2h_ms,verified,gpu_name,notes
+cpu,10000,32,10,3,10,0,0.1619,,,,,yes,NVIDIA GeForce RTX 3060,
+cpu,10000,32,10,3,10,1,0.1487,,,,,yes,NVIDIA GeForce RTX 3060,
+cpu,10000,32,10,3,10,2,0.1437,,,,,yes,NVIDIA GeForce RTX 3060,
+cpu,10000,32,10,3,10,3,0.1398,,,,,yes,NVIDIA GeForce RTX 3060,
+cpu,10000,32,10,3,10,4,0.1386,,,,,yes,NVIDIA GeForce RTX 3060,
+cpu,10000,32,10,3,10,5,0.1385,,,,,yes,NVIDIA GeForce RTX 3060,
+cpu,10000,32,10,3,10,6,0.1378,,,,,yes,NVIDIA GeForce RTX 3060,
+cpu,10000,32,10,3,10,7,0.1581,,,,,yes,NVIDIA GeForce RTX 3060,
+cpu,10000,32,10,3,10,8,0.1376,,,,,yes,NVIDIA GeForce RTX 3060,
+cpu,10000,32,10,3,10,9,0.1373,,,,,yes,NVIDIA GeForce RTX 3060,
+cpu_mt,10000,32,10,3,10,0,0.1563,,,,,yes,NVIDIA GeForce RTX 3060,extension: multithreaded CPU; 12 threads
+cpu_mt,10000,32,10,3,10,1,0.1248,,,,,yes,NVIDIA GeForce RTX 3060,extension: multithreaded CPU; 12 threads
+cpu_mt,10000,32,10,3,10,2,0.1377,,,,,yes,NVIDIA GeForce RTX 3060,extension: multithreaded CPU; 12 threads
+cpu_mt,10000,32,10,3,10,3,0.1283,,,,,yes,NVIDIA GeForce RTX 3060,extension: multithreaded CPU; 12 threads
+cpu_mt,10000,32,10,3,10,4,0.1155,,,,,yes,NVIDIA GeForce RTX 3060,extension: multithreaded CPU; 12 threads
+cpu_mt,10000,32,10,3,10,5,0.1126,,,,,yes,NVIDIA GeForce RTX 3060,extension: multithreaded CPU; 12 threads
+cpu_mt,10000,32,10,3,10,6,0.0963,,,,,yes,NVIDIA GeForce RTX 3060,extension: multithreaded CPU; 12 threads
+cpu_mt,10000,32,10,3,10,7,0.0933,,,,,yes,NVIDIA GeForce RTX 3060,extension: multithreaded CPU; 12 threads
+cpu_mt,10000,32,10,3,10,8,0.1066,,,,,yes,NVIDIA GeForce RTX 3060,extension: multithreaded CPU; 12 threads
+cpu_mt,10000,32,10,3,10,9,0.1179,,,,,yes,NVIDIA GeForce RTX 3060,extension: multithreaded CPU; 12 threads
+gpu_v1,10000,32,10,3,10,0,0.3474,0.1056,0.0133,0.0000,0.0088,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v1,10000,32,10,3,10,1,0.3171,0.0969,0.0125,0.0000,0.0158,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v1,10000,32,10,3,10,2,0.3158,0.1040,0.0123,0.0000,0.0162,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v1,10000,32,10,3,10,3,0.3319,0.0988,0.0125,0.0000,0.0155,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v1,10000,32,10,3,10,4,0.3085,0.1006,0.0123,0.0000,0.0115,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v1,10000,32,10,3,10,5,0.3006,0.1011,0.0125,0.0000,0.0117,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v1,10000,32,10,3,10,6,0.3076,0.1116,0.0123,0.0000,0.0091,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v1,10000,32,10,3,10,7,0.3039,0.1039,0.0123,0.0000,0.0162,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v1,10000,32,10,3,10,8,0.3025,0.1049,0.0123,0.0000,0.0167,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v1,10000,32,10,3,10,9,0.2957,0.1021,0.0123,0.0000,0.0102,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v1_opt,10000,32,10,3,10,0,0.2126,0.1260,0.0000,0.0000,0.0156,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v1_opt,10000,32,10,3,10,1,0.2039,0.1276,0.0000,0.0000,0.0165,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v1_opt,10000,32,10,3,10,2,0.1855,0.1246,0.0000,0.0000,0.0162,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v1_opt,10000,32,10,3,10,3,0.2092,0.1260,0.0000,0.0000,0.0147,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v1_opt,10000,32,10,3,10,4,0.1995,0.1332,0.0000,0.0000,0.0157,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v1_opt,10000,32,10,3,10,5,0.2012,0.1242,0.0000,0.0000,0.0165,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v1_opt,10000,32,10,3,10,6,0.1853,0.1265,0.0000,0.0000,0.0152,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v1_opt,10000,32,10,3,10,7,0.1751,0.1239,0.0000,0.0000,0.0159,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v1_opt,10000,32,10,3,10,8,0.1729,0.1256,0.0000,0.0000,0.0146,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v1_opt,10000,32,10,3,10,9,0.1704,0.1259,0.0000,0.0000,0.0141,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v2,10000,32,10,3,10,0,0.2982,0.1032,0.0125,0.0182,0.0120,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v2,10000,32,10,3,10,1,0.2997,0.1009,0.0133,0.0184,0.0130,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v2,10000,32,10,3,10,2,0.3029,0.1016,0.0125,0.0182,0.0129,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v2,10000,32,10,3,10,3,0.2937,0.1004,0.0125,0.0182,0.0067,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v2,10000,32,10,3,10,4,0.2969,0.1004,0.0123,0.0184,0.0132,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v2,10000,32,10,3,10,5,0.3042,0.1081,0.0125,0.0182,0.0130,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v2,10000,32,10,3,10,6,0.2965,0.1021,0.0123,0.0184,0.0119,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v2,10000,32,10,3,10,7,0.2951,0.1007,0.0123,0.0184,0.0130,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v2,10000,32,10,3,10,8,0.2968,0.1023,0.0123,0.0184,0.0125,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v2,10000,32,10,3,10,9,0.2969,0.1014,0.0125,0.0182,0.0144,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v2_opt,10000,32,10,3,10,0,0.1608,0.1260,0.0000,0.0184,0.0078,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v2_opt,10000,32,10,3,10,1,0.1568,0.1266,0.0000,0.0195,0.0026,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v2_opt,10000,32,10,3,10,2,0.1649,0.1289,0.0000,0.0184,0.0098,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v2_opt,10000,32,10,3,10,3,0.1560,0.1220,0.0000,0.0184,0.0077,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v2_opt,10000,32,10,3,10,4,0.1556,0.1231,0.0000,0.0184,0.0067,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v2_opt,10000,32,10,3,10,5,0.1643,0.1282,0.0000,0.0184,0.0098,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v2_opt,10000,32,10,3,10,6,0.1552,0.1224,0.0000,0.0184,0.0067,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v2_opt,10000,32,10,3,10,7,0.1559,0.1234,0.0000,0.0184,0.0067,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v2_opt,10000,32,10,3,10,8,0.1604,0.1309,0.0000,0.0184,0.0036,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v2_opt,10000,32,10,3,10,9,0.1556,0.1230,0.0000,0.0184,0.0067,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+v1_cpu_topk_component,10000,32,10,3,10,0,,,,0.0514,,n/a,NVIDIA GeForce RTX 3060,component only: select_topk_cpu on N host distances (CPU part of V1); not end-to-end
+v1_cpu_topk_component,10000,32,10,3,10,1,,,,0.0352,,n/a,NVIDIA GeForce RTX 3060,component only: select_topk_cpu on N host distances (CPU part of V1); not end-to-end
+v1_cpu_topk_component,10000,32,10,3,10,2,,,,0.0259,,n/a,NVIDIA GeForce RTX 3060,component only: select_topk_cpu on N host distances (CPU part of V1); not end-to-end
+v1_cpu_topk_component,10000,32,10,3,10,3,,,,0.0229,,n/a,NVIDIA GeForce RTX 3060,component only: select_topk_cpu on N host distances (CPU part of V1); not end-to-end
+v1_cpu_topk_component,10000,32,10,3,10,4,,,,0.0213,,n/a,NVIDIA GeForce RTX 3060,component only: select_topk_cpu on N host distances (CPU part of V1); not end-to-end
+v1_cpu_topk_component,10000,32,10,3,10,5,,,,0.0209,,n/a,NVIDIA GeForce RTX 3060,component only: select_topk_cpu on N host distances (CPU part of V1); not end-to-end
+v1_cpu_topk_component,10000,32,10,3,10,6,,,,0.0202,,n/a,NVIDIA GeForce RTX 3060,component only: select_topk_cpu on N host distances (CPU part of V1); not end-to-end
+v1_cpu_topk_component,10000,32,10,3,10,7,,,,0.0196,,n/a,NVIDIA GeForce RTX 3060,component only: select_topk_cpu on N host distances (CPU part of V1); not end-to-end
+v1_cpu_topk_component,10000,32,10,3,10,8,,,,0.0199,,n/a,NVIDIA GeForce RTX 3060,component only: select_topk_cpu on N host distances (CPU part of V1); not end-to-end
+v1_cpu_topk_component,10000,32,10,3,10,9,,,,0.0195,,n/a,NVIDIA GeForce RTX 3060,component only: select_topk_cpu on N host distances (CPU part of V1); not end-to-end
+cpu,100000,64,10,3,10,0,4.4142,,,,,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2
+cpu,100000,64,10,3,10,1,3.9394,,,,,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2
+cpu,100000,64,10,3,10,2,3.8877,,,,,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2
+cpu,100000,64,10,3,10,3,3.8587,,,,,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2
+cpu,100000,64,10,3,10,4,3.8517,,,,,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2
+cpu,100000,64,10,3,10,5,3.8796,,,,,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2
+cpu,100000,64,10,3,10,6,3.8589,,,,,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2
+cpu,100000,64,10,3,10,7,3.8223,,,,,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2
+cpu,100000,64,10,3,10,8,3.8423,,,,,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2
+cpu,100000,64,10,3,10,9,3.8555,,,,,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2
+cpu_mt,100000,64,10,3,10,0,0.9172,,,,,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; extension: multithreaded CPU; 12 threads
+cpu_mt,100000,64,10,3,10,1,0.8861,,,,,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; extension: multithreaded CPU; 12 threads
+cpu_mt,100000,64,10,3,10,2,0.9048,,,,,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; extension: multithreaded CPU; 12 threads
+cpu_mt,100000,64,10,3,10,3,0.9114,,,,,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; extension: multithreaded CPU; 12 threads
+cpu_mt,100000,64,10,3,10,4,0.9124,,,,,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; extension: multithreaded CPU; 12 threads
+cpu_mt,100000,64,10,3,10,5,0.7960,,,,,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; extension: multithreaded CPU; 12 threads
+cpu_mt,100000,64,10,3,10,6,0.8953,,,,,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; extension: multithreaded CPU; 12 threads
+cpu_mt,100000,64,10,3,10,7,0.9246,,,,,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; extension: multithreaded CPU; 12 threads
+cpu_mt,100000,64,10,3,10,8,0.9587,,,,,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; extension: multithreaded CPU; 12 threads
+cpu_mt,100000,64,10,3,10,9,0.8270,,,,,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; extension: multithreaded CPU; 12 threads
+gpu_v1,100000,64,10,3,10,0,3.2628,1.2581,0.1393,0.0000,0.0482,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events
+gpu_v1,100000,64,10,3,10,1,3.1883,1.2645,0.1393,0.0000,0.0469,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events
+gpu_v1,100000,64,10,3,10,2,3.1255,1.2550,0.1382,0.0000,0.0431,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events
+gpu_v1,100000,64,10,3,10,3,3.0392,1.2378,0.1393,0.0000,0.0411,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events
+gpu_v1,100000,64,10,3,10,4,2.9881,1.2396,0.1393,0.0000,0.0429,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events
+gpu_v1,100000,64,10,3,10,5,2.9742,1.2267,0.1393,0.0000,0.0421,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events
+gpu_v1,100000,64,10,3,10,6,2.9815,1.2349,0.1393,0.0000,0.0421,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events
+gpu_v1,100000,64,10,3,10,7,2.9825,1.2295,0.1393,0.0000,0.0455,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events
+gpu_v1,100000,64,10,3,10,8,2.9901,1.2317,0.1485,0.0000,0.0424,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events
+gpu_v1,100000,64,10,3,10,9,3.0365,1.2532,0.1393,0.0000,0.0428,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events
+gpu_v1_opt,100000,64,10,3,10,0,2.3814,1.5444,0.0000,0.0000,0.0418,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v1_opt,100000,64,10,3,10,1,2.3687,1.5407,0.0000,0.0000,0.0436,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v1_opt,100000,64,10,3,10,2,2.5474,1.6974,0.0000,0.0000,0.0464,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v1_opt,100000,64,10,3,10,3,2.3781,1.5766,0.0000,0.0000,0.0413,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v1_opt,100000,64,10,3,10,4,2.4049,1.5775,0.0000,0.0000,0.0410,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v1_opt,100000,64,10,3,10,5,2.3928,1.5562,0.0000,0.0000,0.0467,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v1_opt,100000,64,10,3,10,6,2.3713,1.5561,0.0000,0.0000,0.0464,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v1_opt,100000,64,10,3,10,7,2.3640,1.5490,0.0000,0.0000,0.0425,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v1_opt,100000,64,10,3,10,8,2.3798,1.5437,0.0000,0.0000,0.0487,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v1_opt,100000,64,10,3,10,9,2.3748,1.5507,0.0000,0.0000,0.0473,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v2,100000,64,10,3,10,0,2.5088,1.3559,0.1467,0.0438,0.0128,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events
+gpu_v2,100000,64,10,3,10,1,2.2034,1.2195,0.1382,0.0440,0.0107,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events
+gpu_v2,100000,64,10,3,10,2,2.1612,1.2075,0.1382,0.0431,0.0139,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events
+gpu_v2,100000,64,10,3,10,3,2.1753,1.2136,0.1382,0.0440,0.0115,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events
+gpu_v2,100000,64,10,3,10,4,2.1578,1.2060,0.1475,0.0431,0.0104,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events
+gpu_v2,100000,64,10,3,10,5,2.1589,1.2111,0.1468,0.0437,0.0066,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events
+gpu_v2,100000,64,10,3,10,6,2.1691,1.2125,0.1382,0.0440,0.0085,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events
+gpu_v2,100000,64,10,3,10,7,2.1539,1.2081,0.1434,0.0440,0.0137,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events
+gpu_v2,100000,64,10,3,10,8,2.1510,1.2068,0.1475,0.0440,0.0084,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events
+gpu_v2,100000,64,10,3,10,9,2.1774,1.2228,0.1382,0.0440,0.0136,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events
+gpu_v2_opt,100000,64,10,3,10,0,1.5641,1.4969,0.0000,0.0451,0.0101,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v2_opt,100000,64,10,3,10,1,1.5507,1.4927,0.0000,0.0440,0.0039,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v2_opt,100000,64,10,3,10,2,1.5449,1.4807,0.0000,0.0440,0.0111,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v2_opt,100000,64,10,3,10,3,1.5351,1.4775,0.0000,0.0440,0.0039,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v2_opt,100000,64,10,3,10,4,1.5519,1.4870,0.0000,0.0440,0.0111,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v2_opt,100000,64,10,3,10,5,1.5483,1.4844,0.0000,0.0440,0.0101,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v2_opt,100000,64,10,3,10,6,1.5332,1.4692,0.0000,0.0440,0.0111,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v2_opt,100000,64,10,3,10,7,1.5330,1.4770,0.0000,0.0440,0.0029,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v2_opt,100000,64,10,3,10,8,1.5558,1.4918,0.0000,0.0451,0.0100,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v2_opt,100000,64,10,3,10,9,1.5607,1.4977,0.0000,0.0440,0.0101,yes,NVIDIA GeForce RTX 3060,ambiguous_ranks=2; gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+v1_cpu_topk_component,100000,64,10,3,10,0,,,,0.7568,,n/a,NVIDIA GeForce RTX 3060,component only: select_topk_cpu on N host distances (CPU part of V1); not end-to-end
+v1_cpu_topk_component,100000,64,10,3,10,1,,,,0.7611,,n/a,NVIDIA GeForce RTX 3060,component only: select_topk_cpu on N host distances (CPU part of V1); not end-to-end
+v1_cpu_topk_component,100000,64,10,3,10,2,,,,0.7554,,n/a,NVIDIA GeForce RTX 3060,component only: select_topk_cpu on N host distances (CPU part of V1); not end-to-end
+v1_cpu_topk_component,100000,64,10,3,10,3,,,,0.7550,,n/a,NVIDIA GeForce RTX 3060,component only: select_topk_cpu on N host distances (CPU part of V1); not end-to-end
+v1_cpu_topk_component,100000,64,10,3,10,4,,,,0.7593,,n/a,NVIDIA GeForce RTX 3060,component only: select_topk_cpu on N host distances (CPU part of V1); not end-to-end
+v1_cpu_topk_component,100000,64,10,3,10,5,,,,0.7572,,n/a,NVIDIA GeForce RTX 3060,component only: select_topk_cpu on N host distances (CPU part of V1); not end-to-end
+v1_cpu_topk_component,100000,64,10,3,10,6,,,,0.7485,,n/a,NVIDIA GeForce RTX 3060,component only: select_topk_cpu on N host distances (CPU part of V1); not end-to-end
+v1_cpu_topk_component,100000,64,10,3,10,7,,,,0.7460,,n/a,NVIDIA GeForce RTX 3060,component only: select_topk_cpu on N host distances (CPU part of V1); not end-to-end
+v1_cpu_topk_component,100000,64,10,3,10,8,,,,0.7584,,n/a,NVIDIA GeForce RTX 3060,component only: select_topk_cpu on N host distances (CPU part of V1); not end-to-end
+v1_cpu_topk_component,100000,64,10,3,10,9,,,,0.7540,,n/a,NVIDIA GeForce RTX 3060,component only: select_topk_cpu on N host distances (CPU part of V1); not end-to-end
+cpu,1000000,128,10,3,10,0,81.2383,,,,,yes,NVIDIA GeForce RTX 3060,
+cpu,1000000,128,10,3,10,1,82.5357,,,,,yes,NVIDIA GeForce RTX 3060,
+cpu,1000000,128,10,3,10,2,81.9615,,,,,yes,NVIDIA GeForce RTX 3060,
+cpu,1000000,128,10,3,10,3,81.9950,,,,,yes,NVIDIA GeForce RTX 3060,
+cpu,1000000,128,10,3,10,4,82.5497,,,,,yes,NVIDIA GeForce RTX 3060,
+cpu,1000000,128,10,3,10,5,81.2441,,,,,yes,NVIDIA GeForce RTX 3060,
+cpu,1000000,128,10,3,10,6,82.1715,,,,,yes,NVIDIA GeForce RTX 3060,
+cpu,1000000,128,10,3,10,7,81.4737,,,,,yes,NVIDIA GeForce RTX 3060,
+cpu,1000000,128,10,3,10,8,82.4569,,,,,yes,NVIDIA GeForce RTX 3060,
+cpu,1000000,128,10,3,10,9,82.4962,,,,,yes,NVIDIA GeForce RTX 3060,
+cpu_mt,1000000,128,10,3,10,0,16.2637,,,,,yes,NVIDIA GeForce RTX 3060,extension: multithreaded CPU; 12 threads
+cpu_mt,1000000,128,10,3,10,1,26.2406,,,,,yes,NVIDIA GeForce RTX 3060,extension: multithreaded CPU; 12 threads
+cpu_mt,1000000,128,10,3,10,2,16.4865,,,,,yes,NVIDIA GeForce RTX 3060,extension: multithreaded CPU; 12 threads
+cpu_mt,1000000,128,10,3,10,3,17.5308,,,,,yes,NVIDIA GeForce RTX 3060,extension: multithreaded CPU; 12 threads
+cpu_mt,1000000,128,10,3,10,4,18.9250,,,,,yes,NVIDIA GeForce RTX 3060,extension: multithreaded CPU; 12 threads
+cpu_mt,1000000,128,10,3,10,5,51.1444,,,,,yes,NVIDIA GeForce RTX 3060,extension: multithreaded CPU; 12 threads
+cpu_mt,1000000,128,10,3,10,6,16.9097,,,,,yes,NVIDIA GeForce RTX 3060,extension: multithreaded CPU; 12 threads
+cpu_mt,1000000,128,10,3,10,7,17.0865,,,,,yes,NVIDIA GeForce RTX 3060,extension: multithreaded CPU; 12 threads
+cpu_mt,1000000,128,10,3,10,8,53.8574,,,,,yes,NVIDIA GeForce RTX 3060,extension: multithreaded CPU; 12 threads
+cpu_mt,1000000,128,10,3,10,9,16.8701,,,,,yes,NVIDIA GeForce RTX 3060,extension: multithreaded CPU; 12 threads
+gpu_v1,1000000,128,10,3,10,0,61.1701,33.6167,3.0003,0.0000,0.3110,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v1,1000000,128,10,3,10,1,61.4627,33.6607,2.9942,0.0000,0.3075,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v1,1000000,128,10,3,10,2,61.3314,33.7984,3.0044,0.0000,0.3019,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v1,1000000,128,10,3,10,3,61.2772,33.6863,3.0086,0.0000,0.3083,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v1,1000000,128,10,3,10,4,61.3734,33.6736,3.0106,0.0000,0.3115,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v1,1000000,128,10,3,10,5,61.2157,33.5766,3.0136,0.0000,0.3072,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v1,1000000,128,10,3,10,6,61.6870,33.7328,3.0136,0.0000,0.3052,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v1,1000000,128,10,3,10,7,61.2690,33.6760,2.9953,0.0000,0.3154,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v1,1000000,128,10,3,10,8,61.1500,33.5483,3.0054,0.0000,0.3099,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v1,1000000,128,10,3,10,9,61.6316,33.6741,3.0108,0.0000,0.3063,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v1_opt,1000000,128,10,3,10,0,36.2920,31.0939,0.0000,0.0000,0.3051,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v1_opt,1000000,128,10,3,10,1,36.1656,30.9800,0.0000,0.0000,0.3149,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v1_opt,1000000,128,10,3,10,2,36.2912,31.1158,0.0000,0.0000,0.3062,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v1_opt,1000000,128,10,3,10,3,36.2524,31.0692,0.0000,0.0000,0.3064,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v1_opt,1000000,128,10,3,10,4,36.3252,31.1397,0.0000,0.0000,0.3096,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v1_opt,1000000,128,10,3,10,5,36.2596,31.0708,0.0000,0.0000,0.3145,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v1_opt,1000000,128,10,3,10,6,36.2477,31.0801,0.0000,0.0000,0.3150,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v1_opt,1000000,128,10,3,10,7,36.3625,31.1823,0.0000,0.0000,0.3087,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v1_opt,1000000,128,10,3,10,8,36.2896,31.1093,0.0000,0.0000,0.3102,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v1_opt,1000000,128,10,3,10,9,36.2510,31.0679,0.0000,0.0000,0.3054,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v2,1000000,128,10,3,10,0,56.2244,33.7530,2.9952,0.3135,0.0120,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v2,1000000,128,10,3,10,1,55.9943,33.6015,3.0106,0.3144,0.0153,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v2,1000000,128,10,3,10,2,56.0287,33.6788,2.9901,0.3144,0.0082,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v2,1000000,128,10,3,10,3,56.0128,33.6831,2.9891,0.3144,0.0074,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v2,1000000,128,10,3,10,4,56.0460,33.6379,3.0075,0.3133,0.0152,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v2,1000000,128,10,3,10,5,55.9876,33.5868,2.9942,0.3133,0.0092,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v2,1000000,128,10,3,10,6,55.8973,33.5325,2.9932,0.3144,0.0143,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v2,1000000,128,10,3,10,7,56.0132,33.6640,2.9972,0.3133,0.0100,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v2,1000000,128,10,3,10,8,56.0248,33.6944,2.9829,0.3133,0.0097,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v2,1000000,128,10,3,10,9,56.0702,33.7565,3.0024,0.3144,0.0142,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events
+gpu_v2_opt,1000000,128,10,3,10,0,31.0780,30.7427,0.0000,0.3144,0.0050,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v2_opt,1000000,128,10,3,10,1,31.0753,30.7410,0.0000,0.3144,0.0064,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v2_opt,1000000,128,10,3,10,2,31.0691,30.7354,0.0000,0.3144,0.0050,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v2_opt,1000000,128,10,3,10,3,31.0819,30.7490,0.0000,0.3144,0.0050,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v2_opt,1000000,128,10,3,10,4,31.0845,30.7520,0.0000,0.3144,0.0039,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v2_opt,1000000,128,10,3,10,5,31.0701,30.7310,0.0000,0.3144,0.0101,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v2_opt,1000000,128,10,3,10,6,31.1282,30.7967,0.0000,0.3144,0.0039,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v2_opt,1000000,128,10,3,10,7,31.0936,30.7625,0.0000,0.3144,0.0031,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v2_opt,1000000,128,10,3,10,8,31.1058,30.7732,0.0000,0.3144,0.0039,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+gpu_v2_opt,1000000,128,10,3,10,9,31.1074,30.7676,0.0000,0.3144,0.0111,yes,NVIDIA GeForce RTX 3060,gpu components = CUDA events; extension: h2d_ms = overlapped H2D+distance; cached device buffers
+v1_cpu_topk_component,1000000,128,10,3,10,0,,,,5.0625,,n/a,NVIDIA GeForce RTX 3060,component only: select_topk_cpu on N host distances (CPU part of V1); not end-to-end
+v1_cpu_topk_component,1000000,128,10,3,10,1,,,,5.0710,,n/a,NVIDIA GeForce RTX 3060,component only: select_topk_cpu on N host distances (CPU part of V1); not end-to-end
+v1_cpu_topk_component,1000000,128,10,3,10,2,,,,5.0669,,n/a,NVIDIA GeForce RTX 3060,component only: select_topk_cpu on N host distances (CPU part of V1); not end-to-end
+v1_cpu_topk_component,1000000,128,10,3,10,3,,,,5.0627,,n/a,NVIDIA GeForce RTX 3060,component only: select_topk_cpu on N host distances (CPU part of V1); not end-to-end
+v1_cpu_topk_component,1000000,128,10,3,10,4,,,,5.0593,,n/a,NVIDIA GeForce RTX 3060,component only: select_topk_cpu on N host distances (CPU part of V1); not end-to-end
+v1_cpu_topk_component,1000000,128,10,3,10,5,,,,5.0601,,n/a,NVIDIA GeForce RTX 3060,component only: select_topk_cpu on N host distances (CPU part of V1); not end-to-end
+v1_cpu_topk_component,1000000,128,10,3,10,6,,,,5.0689,,n/a,NVIDIA GeForce RTX 3060,component only: select_topk_cpu on N host distances (CPU part of V1); not end-to-end
+v1_cpu_topk_component,1000000,128,10,3,10,7,,,,5.0762,,n/a,NVIDIA GeForce RTX 3060,component only: select_topk_cpu on N host distances (CPU part of V1); not end-to-end
+v1_cpu_topk_component,1000000,128,10,3,10,8,,,,5.0746,,n/a,NVIDIA GeForce RTX 3060,component only: select_topk_cpu on N host distances (CPU part of V1); not end-to-end
+v1_cpu_topk_component,1000000,128,10,3,10,9,,,,5.0632,,n/a,NVIDIA GeForce RTX 3060,component only: select_topk_cpu on N host distances (CPU part of V1); not end-to-end

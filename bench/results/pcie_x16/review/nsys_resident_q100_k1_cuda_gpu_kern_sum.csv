@@ -1,0 +1,4 @@
+Time (%),Total Time (ns),Instances,Avg (ns),Med (ns),Min (ns),Max (ns),StdDev (ns),Name
+98.7,540809444,4,135202361.0,135185025.0,89231312,181208082,53053889.8,"knn::resident::<unnamed>::thread_row_distances(const float *, const float *, int, int, float *)"
+1.3,7137629,4,1784407.3,1774071.0,1131163,2458324,707344.5,"void knn::resident::<unnamed>::batched_topk<(bool)1>(const float *, const knn::Neighbor *, int, unsigned long, int, knn::Neighbor *, unsigned long)"
+0.0,64928,4,16232.0,16208.0,13536,18976,2624.3,"void knn::resident::<unnamed>::batched_topk<(bool)0>(const float *, const knn::Neighbor *, int, unsigned long, int, knn::Neighbor *, unsigned long)"

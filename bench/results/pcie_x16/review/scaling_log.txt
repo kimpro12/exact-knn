@@ -1,0 +1,79 @@
+== knn benchmark suite: repeat=10 warmup=2 seed=42 ==
+cpu: AMD Ryzen 5 5600X 6-Core Processor
+logical_cpus: 12
+memory: 32789164 kB
+os: Ubuntu 24.04.5 LTS
+kernel: 6.8.0-138-generic
+host_compiler: 13.3.0
+build_type: Release
+gpu: NVIDIA GeForce RTX 3060 (CC 8.6, 11.6 GiB, 28 SMs) | CUDA driver API 13.2 | runtime 13.2 | nvcc 13.2
+nvidia_driver: NVRM version: NVIDIA UNIX x86_64 Kernel Module  595.99.02  Wed Aug 26 05:24:08 UTC 2026
+cpu_baseline: single-threaded V0 (std::nth_element + std::sort), float32
+
+workload             mode                            median_ms        h2d       dist       topk        d2h verified
+N=1000 D=128 k=10    cpu                                 0.067          -          -          -          -      yes
+N=1000 D=128 k=10    cpu_mt                              0.076          -          -          -          -      yes
+N=1000 D=128 k=10    gpu_v1                              0.221      0.050      0.023      0.000      0.011      yes
+N=1000 D=128 k=10    gpu_v1_opt                          0.095      0.072      0.000      0.000      0.010      yes
+N=1000 D=128 k=10    gpu_v2                              0.120      0.049      0.023      0.012      0.008      yes
+N=1000 D=128 k=10    gpu_v2_opt                          0.099      0.076      0.000      0.012      0.004      yes
+N=1000 D=128 k=10      (V1 CPU top-k component)              -          -          -      0.002          -
+N=1000 D=128 k=10    speedup (median CPU / median mode): CPU-MT 0.88x, V1 0.31x, V1-opt 0.71x, V2 0.56x, V2-opt 0.68x
+N=3000 D=128 k=10    cpu                                 0.201          -          -          -          -      yes
+N=3000 D=128 k=10    cpu_mt                              0.216          -          -          -          -      yes
+N=3000 D=128 k=10    gpu_v1                              0.190      0.108      0.024      0.000      0.010      yes
+N=3000 D=128 k=10    gpu_v1_opt                          0.184      0.153      0.000      0.000      0.012      yes
+N=3000 D=128 k=10    gpu_v2                              0.313      0.110      0.023      0.012      0.009      yes
+N=3000 D=128 k=10    gpu_v2_opt                          0.181      0.157      0.000      0.011      0.004      yes
+N=3000 D=128 k=10      (V1 CPU top-k component)              -          -          -      0.006          -
+N=3000 D=128 k=10    speedup (median CPU / median mode): CPU-MT 0.93x, V1 1.06x, V1-opt 1.09x, V2 0.64x, V2-opt 1.11x
+N=10000 D=128 k=10   cpu                                 0.683          -          -          -          -      yes
+N=10000 D=128 k=10   cpu_mt                              0.284          -          -          -          -      yes
+N=10000 D=128 k=10   gpu_v1                              0.605      0.275      0.042      0.000      0.014      yes
+N=10000 D=128 k=10   gpu_v1_opt                          0.478      0.398      0.000      0.000      0.012      yes
+N=10000 D=128 k=10   gpu_v2                              0.564      0.274      0.042      0.018      0.008      yes
+N=10000 D=128 k=10   gpu_v2_opt                          0.433      0.398      0.000      0.018      0.008      yes
+N=10000 D=128 k=10     (V1 CPU top-k component)              -          -          -      0.025          -
+N=10000 D=128 k=10   speedup (median CPU / median mode): CPU-MT 2.40x, V1 1.13x, V1-opt 1.43x, V2 1.21x, V2-opt 1.58x
+N=30000 D=128 k=10   cpu                                 2.096          -          -          -          -      yes
+N=30000 D=128 k=10   cpu_mt                              0.486          -          -          -          -      yes
+N=30000 D=128 k=10   gpu_v1                              1.422      0.746      0.099      0.000      0.023      yes
+N=30000 D=128 k=10   gpu_v1_opt                          1.038      0.851      0.000      0.000      0.021      yes
+N=30000 D=128 k=10   gpu_v2                              1.382      0.746      0.100      0.025      0.008      yes
+N=30000 D=128 k=10   gpu_v2_opt                          0.887      0.847      0.000      0.026      0.005      yes
+N=30000 D=128 k=10     (V1 CPU top-k component)              -          -          -      0.137          -
+N=30000 D=128 k=10   speedup (median CPU / median mode): CPU-MT 4.32x, V1 1.47x, V1-opt 2.02x, V2 1.52x, V2-opt 2.36x
+N=100000 D=128 k=10  cpu                                 8.279          -          -          -          -      yes
+N=100000 D=128 k=10  cpu_mt                              1.729          -          -          -          -      yes
+N=100000 D=128 k=10  gpu_v1                              6.002      3.006      0.303      0.000      0.044      yes
+N=100000 D=128 k=10  gpu_v1_opt                          3.868      3.130      0.000      0.000      0.045      yes
+N=100000 D=128 k=10  gpu_v2                              5.256      2.970      0.303      0.043      0.011      yes
+N=100000 D=128 k=10  gpu_v2_opt                          3.183      3.123      0.000      0.043      0.007      yes
+N=100000 D=128 k=10    (V1 CPU top-k component)              -          -          -      0.587          -
+N=100000 D=128 k=10  speedup (median CPU / median mode): CPU-MT 4.79x, V1 1.38x, V1-opt 2.14x, V2 1.58x, V2-opt 2.60x
+N=300000 D=128 k=10  cpu                                24.696          -          -          -          -      yes
+N=300000 D=128 k=10  cpu_mt                              5.345          -          -          -          -      yes
+N=300000 D=128 k=10  gpu_v1                             18.112      9.839      0.904      0.000      0.109      yes
+N=300000 D=128 k=10  gpu_v1_opt                         10.854      9.196      0.000      0.000      0.112      yes
+N=300000 D=128 k=10  gpu_v2                             16.581      9.761      0.902      0.108      0.012      yes
+N=300000 D=128 k=10  gpu_v2_opt                          9.272      9.148      0.000      0.108      0.007      yes
+N=300000 D=128 k=10    (V1 CPU top-k component)              -          -          -      1.451          -
+N=300000 D=128 k=10  speedup (median CPU / median mode): CPU-MT 4.62x, V1 1.36x, V1-opt 2.28x, V2 1.49x, V2-opt 2.66x
+N=1000000 D=128 k=10 cpu                                87.400          -          -          -          -      yes
+N=1000000 D=128 k=10 cpu_mt                             17.291          -          -          -          -      yes
+N=1000000 D=128 k=10 gpu_v1                             65.845     33.780      3.002      0.000      0.316      yes
+N=1000000 D=128 k=10 gpu_v1_opt                         40.052     30.663      0.000      0.000      0.312      yes
+N=1000000 D=128 k=10 gpu_v2                             55.870     33.571      2.998      0.314      0.010      yes
+N=1000000 D=128 k=10 gpu_v2_opt                         30.637     30.310      0.000      0.313      0.004      yes
+N=1000000 D=128 k=10   (V1 CPU top-k component)              -          -          -      9.033          -
+N=1000000 D=128 k=10 speedup (median CPU / median mode): CPU-MT 5.05x, V1 1.33x, V1-opt 2.18x, V2 1.56x, V2-opt 2.85x
+N=3000000 D=128 k=10 cpu                               256.295          -          -          -          -      yes
+N=3000000 D=128 k=10 cpu_mt                             91.185          -          -          -          -      yes
+N=3000000 D=128 k=10 gpu_v1                            190.137    101.273      9.024      0.000      0.892      yes
+N=3000000 D=128 k=10 gpu_v1_opt                        114.820     92.052      0.000      0.000      0.887      yes
+N=3000000 D=128 k=10 gpu_v2                            167.470    101.273      8.997      0.900      0.011      yes
+N=3000000 D=128 k=10 gpu_v2_opt                         91.776     90.853      0.000      0.900      0.006      yes
+N=3000000 D=128 k=10   (V1 CPU top-k component)              -          -          -     18.938          -
+N=3000000 D=128 k=10 speedup (median CPU / median mode): CPU-MT 2.81x, V1 1.35x, V1-opt 2.23x, V2 1.53x, V2-opt 2.79x
+
+CSV written to bench/review/scaling.csv (one row per timed run). Verification failures: 0

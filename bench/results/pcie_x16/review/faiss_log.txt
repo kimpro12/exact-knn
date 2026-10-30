@@ -1,0 +1,19 @@
+N=100000 D=64: FAISS GPU index build 345.1 ms; CPU threads=12
+N=100000   D=64   Q=1     faiss_cpu  total      0.973 ms  per query    0.9729 ms  recall@10 1.000
+N=100000   D=64   Q=1     faiss_gpu  total      0.293 ms  per query    0.2927 ms  recall@10 1.000
+N=100000   D=64   Q=10    faiss_cpu  total      1.460 ms  per query    0.1460 ms  recall@10 1.000
+N=100000   D=64   Q=10    faiss_gpu  total      0.462 ms  per query    0.0462 ms  recall@10 1.000
+N=100000   D=64   Q=100   faiss_cpu  total     90.373 ms  per query    0.9037 ms  recall@10 1.000
+N=100000   D=64   Q=100   faiss_gpu  total      0.644 ms  per query    0.0064 ms  recall@10 1.000
+N=100000   D=64   Q=1000  faiss_cpu  total    700.029 ms  per query    0.7000 ms  recall@10 1.000
+N=100000   D=64   Q=1000  faiss_gpu  total      3.739 ms  per query    0.0037 ms  recall@10 1.000
+N=1000000 D=128: FAISS GPU index build 35.7 ms; CPU threads=12
+N=1000000  D=128  Q=1     faiss_cpu  total     22.308 ms  per query   22.3079 ms  recall@10 1.000
+N=1000000  D=128  Q=1     faiss_gpu  total      4.464 ms  per query    4.4642 ms  recall@10 1.000
+N=1000000  D=128  Q=10    faiss_cpu  total     80.088 ms  per query    8.0088 ms  recall@10 1.000
+N=1000000  D=128  Q=10    faiss_gpu  total      5.140 ms  per query    0.5140 ms  recall@10 1.000
+N=1000000  D=128  Q=100   faiss_cpu  total   1611.109 ms  per query   16.1111 ms  recall@10 1.000
+N=1000000  D=128  Q=100   faiss_gpu  total      7.710 ms  per query    0.0771 ms  recall@10 1.000
+N=1000000  D=128  Q=1000  faiss_cpu  total   9804.151 ms  per query    9.8042 ms  recall@10 1.000
+N=1000000  D=128  Q=1000  faiss_gpu  total     52.528 ms  per query    0.0525 ms  recall@10 1.000
+wrote bench/review/faiss.csv

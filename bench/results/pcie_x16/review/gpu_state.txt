@@ -1,0 +1,6 @@
+# GPU state before
+timestamp, clocks.current.sm [MHz], clocks.current.memory [MHz], clocks.max.sm [MHz], temperature.gpu, power.draw [W], pcie.link.gen.current, pcie.link.width.current
+2026/10/30 16:45:12.603, 210 MHz, 405 MHz, 2100 MHz, 28, 11.66 W, 1, 16
+# GPU state after
+timestamp, clocks.current.sm [MHz], clocks.current.memory [MHz], clocks.max.sm [MHz], temperature.gpu, power.draw [W], pcie.link.gen.current, pcie.link.width.current
+2026/10/30 16:48:02.511, 1777 MHz, 7301 MHz, 2100 MHz, 36, 35.86 W, 4, 16
