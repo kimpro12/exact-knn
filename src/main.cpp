@@ -20,7 +20,7 @@ namespace {
 void usage() {
     std::puts(
         "usage:\n"
-        "  knn_bench --mode cpu|gpu_v1|gpu_v1_opt|gpu_v2|gpu_v2_opt [--N 100000] [--D 64] [--k 10] [--seed 42]\n"
+        "  knn_bench --mode cpu|cpu_mt|gpu_v1|gpu_v1_opt|gpu_v2|gpu_v2_opt [--N 100000] [--D 64] [--k 10] [--seed 42]\n"
         "            [--data uniform|grid] [--warmup 1] [--show 32] [--chunk-bytes N (*_opt modes)]\n"
         "  knn_bench --verify [--seed 42]\n"
         "  knn_bench --suite [--repeat 20] [--warmup 3] [--output bench/results.csv] [--vary-k] [--seed 42]\n"
@@ -78,12 +78,12 @@ Args parse(int argc, char** argv) {
 }
 
 int run_single(const Args& a) {
-    if (a.mode != "cpu" && a.mode != "gpu_v1" && a.mode != "gpu_v1_opt" && a.mode != "gpu_v2" &&
+    if (a.mode != "cpu" && a.mode != "cpu_mt" && a.mode != "gpu_v1" && a.mode != "gpu_v1_opt" && a.mode != "gpu_v2" &&
         a.mode != "gpu_v2_opt")
-        throw std::invalid_argument("--mode must be cpu, gpu_v1, gpu_v1_opt, gpu_v2 or gpu_v2_opt");
+        throw std::invalid_argument("--mode must be cpu, cpu_mt, gpu_v1, gpu_v1_opt, gpu_v2 or gpu_v2_opt");
     if (a.data != "uniform" && a.data != "grid") throw std::invalid_argument("--data must be uniform or grid");
     if (a.N < 1 || a.D < 1) throw std::invalid_argument("--N and --D must be >= 1");
-    const bool gpu_mode = a.mode != "cpu";
+    const bool gpu_mode = a.mode != "cpu" && a.mode != "cpu_mt";
     if (gpu_mode) {
         std::string reason;
         if (!knn::detail::gpu_available(&reason)) {
@@ -101,6 +101,7 @@ int run_single(const Args& a) {
 
     auto call = [&](knn::GpuTimings* t) {
         if (a.mode == "cpu") return knn::knn_cpu(X, q, a.N, a.D, a.k);
+        if (a.mode == "cpu_mt") return knn::opt::knn_cpu_mt(X, q, a.N, a.D, a.k);
         if (a.mode == "gpu_v1") return knn::knn_gpu_v1(X, q, a.N, a.D, a.k, t);
         if (a.mode == "gpu_v1_opt") return knn::opt::knn_gpu_v1_opt(X, q, a.N, a.D, a.k, t);
         if (a.mode == "gpu_v2") return knn::knn_gpu_v2(X, q, a.N, a.D, a.k, t);

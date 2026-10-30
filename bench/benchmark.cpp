@@ -136,6 +136,10 @@ int run_benchmark_suite(const SuiteOptions& opt) {
         {"cpu", false, [](const Vec& X, const Vec& q, int N, int D, int k, knn::GpuTimings*) {
              return knn::knn_cpu(X, q, N, D, k);
          }},
+        // Extension: multithreaded CPU (all hardware threads), a stronger CPU reference point.
+        {"cpu_mt", false, [](const Vec& X, const Vec& q, int N, int D, int k, knn::GpuTimings*) {
+             return knn::opt::knn_cpu_mt(X, q, N, D, k);
+         }},
         {"gpu_v1", true, [](const Vec& X, const Vec& q, int N, int D, int k, knn::GpuTimings* t) {
              return knn::knn_gpu_v1(X, q, N, D, k, t);
          }},
@@ -187,6 +191,9 @@ int run_benchmark_suite(const SuiteOptions& opt) {
                 if (!err.empty()) ++bad;
                 std::string notes = err.empty() ? (amb ? "ambiguous_ranks=" + std::to_string(amb) : "") : err;
                 if (m.needs_gpu) notes += std::string(notes.empty() ? "" : "; ") + "gpu components = CUDA events";
+                if (std::string(m.name) == "cpu_mt")
+                    notes += std::string(notes.empty() ? "" : "; ") + "extension: multithreaded CPU, " +
+                             std::to_string(std::thread::hardware_concurrency()) + " threads";
                 if (std::string(m.name).find("_opt") != std::string::npos)
                     notes += "; extension: h2d_ms = overlapped H2D+distance, cached device buffers";
 
@@ -235,9 +242,11 @@ int run_benchmark_suite(const SuiteOptions& opt) {
         }
         if (gpu) {
             const double c = med[std::string(wl) + "cpu"];
-            std::printf("%-20s speedup (median CPU / median mode): V1 %.2fx, V1-opt %.2fx, V2 %.2fx, V2-opt %.2fx\n",
-                        wl, c / med[std::string(wl) + "gpu_v1"], c / med[std::string(wl) + "gpu_v1_opt"],
-                        c / med[std::string(wl) + "gpu_v2"], c / med[std::string(wl) + "gpu_v2_opt"]);
+            std::printf("%-20s speedup (median CPU / median mode): CPU-MT %.2fx, V1 %.2fx, V1-opt %.2fx, V2 %.2fx, "
+                        "V2-opt %.2fx\n",
+                        wl, c / med[std::string(wl) + "cpu_mt"], c / med[std::string(wl) + "gpu_v1"],
+                        c / med[std::string(wl) + "gpu_v1_opt"], c / med[std::string(wl) + "gpu_v2"],
+                        c / med[std::string(wl) + "gpu_v2_opt"]);
         }
     }
     std::printf("\nCSV written to %s (one row per timed run). Verification failures: %d\n", opt.output.c_str(),

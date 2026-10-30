@@ -30,11 +30,15 @@ else()
   set(KNN_GPU_SOURCES src/gpu_unavailable.cpp)
 endif()
 
+find_package(Threads REQUIRED)
+
 add_library(knn_core STATIC
   src/cpu_knn.cpp
+  src/cpu_knn_mt.cpp
   src/gpu_v1_wrapper.cpp
   ${KNN_GPU_SOURCES})
 target_include_directories(knn_core PUBLIC include src)
+target_link_libraries(knn_core PUBLIC Threads::Threads)
 if(MSVC)
   target_compile_options(knn_core PRIVATE $<$<COMPILE_LANGUAGE:CXX>:/W4>)
 else()

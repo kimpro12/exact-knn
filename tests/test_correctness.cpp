@@ -29,23 +29,27 @@ using Result = std::vector<Neighbor>;
 
 // V1OPT/V2OPT are the optimized extensions (knn_gpu_opt.hpp); they must satisfy the same
 // contract as V1/V2.
-enum class Mode { CPU, V1, V1OPT, V2, V2OPT };
-const Mode kAllModes[] = {Mode::CPU, Mode::V1, Mode::V1OPT, Mode::V2, Mode::V2OPT};
+// CPUMT is the multithreaded CPU extension; it must satisfy the same contract as V0.
+enum class Mode { CPU, CPUMT, V1, V1OPT, V2, V2OPT };
+const Mode kAllModes[] = {Mode::CPU, Mode::CPUMT, Mode::V1, Mode::V1OPT, Mode::V2, Mode::V2OPT};
 
 const char* mode_name(Mode m) {
     switch (m) {
         case Mode::CPU: return "cpu";
+        case Mode::CPUMT: return "cpu_mt";
         case Mode::V1: return "gpu_v1";
         case Mode::V1OPT: return "gpu_v1_opt";
         case Mode::V2: return "gpu_v2";
         default: return "gpu_v2_opt";
     }
 }
-bool is_gpu(Mode m) { return m != Mode::CPU; }
+bool is_gpu(Mode m) { return m != Mode::CPU && m != Mode::CPUMT; }
 
 Result run_mode(Mode m, const Vec& X, const Vec& q, int N, int D, int k) {
     switch (m) {
         case Mode::CPU: return knn::knn_cpu(X, q, N, D, k);
+        // Odd thread count so slices are uneven; small N forces a single thread.
+        case Mode::CPUMT: return knn::opt::knn_cpu_mt(X, q, N, D, k, 7);
         case Mode::V1: return knn::knn_gpu_v1(X, q, N, D, k);
         case Mode::V1OPT: return knn::opt::knn_gpu_v1_opt(X, q, N, D, k);
         case Mode::V2: return knn::knn_gpu_v2(X, q, N, D, k);
@@ -306,7 +310,7 @@ void t10_random(Ctx& c) {
         const Result ref_k(ref.begin(), ref.begin() + k);
         for_modes(c, {"T10", "random uniform float32", std::to_string(c.seed), N, D, k}, [&](Mode m) {
             const Result got = run_mode(m, X, q, N, D, k);
-            if (m == Mode::CPU) return exact(got, ref_k, N, k);
+            if (!is_gpu(m)) return exact(got, ref_k, N, k);
             int amb = 0;
             std::string err = both(knn_check::check_structure(got, N, k),
                                    knn_check::check_tolerant(got, ref, X, q, D, k, &amb));
@@ -343,7 +347,7 @@ void t12_invalid_k(Ctx& c) {
     }
     // k = 33 > 32: rejected by GPU modes, valid for V0.
     for_modes(c, {"T12", "k=33: GPU rejects, CPU accepts", "fixture", N, D, 33}, [&](Mode m) {
-        if (m == Mode::CPU) return knn_check::check_structure(run_mode(m, X, q, N, D, 33), N, 33);
+        if (!is_gpu(m)) return knn_check::check_structure(run_mode(m, X, q, N, D, 33), N, 33);
         return expect_invalid([&] { run_mode(m, X, q, N, D, 33); });
     });
     Case cs{"T12", "select_topk_cpu rejects k=0, k>size, empty", "fixture", 3, 0, 0};

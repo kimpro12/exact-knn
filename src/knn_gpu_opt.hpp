@@ -25,6 +25,11 @@
 namespace knn {
 namespace opt {
 
+// Multithreaded CPU exact kNN (src/cpu_knn_mt.cpp): a stronger CPU reference, not a GPU path.
+// Accepts any 1 <= k <= N like V0. threads <= 0 = std::thread::hardware_concurrency().
+std::vector<Neighbor> knn_cpu_mt(const std::vector<float>& X, const std::vector<float>& q,
+                                 int N, int D, int k, int threads = 0);
+
 std::vector<Neighbor> knn_gpu_v1_opt(const std::vector<float>& X, const std::vector<float>& q,
                                      int N, int D, int k, GpuTimings* timings = nullptr);
 
