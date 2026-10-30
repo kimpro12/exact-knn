@@ -1,6 +1,7 @@
 #!/bin/bash
 # Extra experiments that answer likely review questions. Run from the repo root on the GPU box
-# after building ./build (KNN_ENABLE_CUDA=ON). Writes everything under bench/review/.
+# after building ./build (KNN_ENABLE_CUDA=ON). Writes everything under $OUT_REVIEW
+# (default bench/review/). FAISS is optional: the step is skipped if `import faiss` fails.
 #   1. FAISS IndexFlatL2 CPU/GPU as external yardsticks          -> faiss.csv
 #   2. N sweep (1k..3M, D=128) for the spec suite (crossover)      -> scaling.csv
 #   3. N sweep for the resident scenario (Q=1, Q=100)              -> scaling_resident.csv
@@ -10,13 +11,17 @@
 #   7. GPU clocks/temperature before and after                     -> gpu_state.txt
 set -u
 B=./build/knn_bench
-OUT=bench/review
+OUT=${OUT_REVIEW:-bench/review}
 mkdir -p "$OUT"
 gpu_state() { nvidia-smi --query-gpu=timestamp,clocks.sm,clocks.mem,clocks.max.sm,temperature.gpu,power.draw,pcie.link.gen.current,pcie.link.width.current --format=csv >> "$OUT/gpu_state.txt"; }
 
 echo "# GPU state before" > "$OUT/gpu_state.txt"; gpu_state
 
-python3 bench/faiss_compare.py "$OUT/faiss.csv" 5 1,10,100,1000 > "$OUT/faiss_log.txt" 2>&1
+if python3 -c "import faiss" 2>/dev/null; then
+  python3 bench/faiss_compare.py "$OUT/faiss.csv" 5 1,10,100,1000 > "$OUT/faiss_log.txt" 2>&1
+else
+  echo "faiss not importable: FAISS comparison skipped (pip install faiss-gpu-cu12)" > "$OUT/faiss_log.txt"
+fi
 
 W=1000:128:10,3000:128:10,10000:128:10,30000:128:10,100000:128:10,300000:128:10,1000000:128:10,3000000:128:10
 $B --suite --repeat 10 --warmup 2 --workloads $W --output "$OUT/scaling.csv" > "$OUT/scaling_log.txt" 2>&1
@@ -28,6 +33,7 @@ for s in 1 2 3; do
 done
 
 for cfg in "1 2" "100 3" "100 1"; do
+  command -v nsys > /dev/null || { echo "nsys not found: kernel timing step skipped" > "$OUT/nsys_skipped.txt"; break; }
   set -- $cfg
   nsys profile --trace=cuda --sample=none --cpuctxsw=none --force-overwrite=true -o "$OUT/nsys_res_q$1_k$2" \
     $B --mode gpu_resident --N 1000000 --D 128 --k 10 --batch $1 --kernel $2 --warmup 1 --show 0 > /dev/null 2>&1

@@ -40,9 +40,21 @@ def main():
            "Dữ liệu thô nằm trong thư mục này; cách chạy: `scripts/run_review_experiments.sh`.", ""]
 
     # ---- 1. FAISS --------------------------------------------------------------------------
-    fa = pd.read_csv(os.path.join(rv, "faiss.csv"))
     rs = pd.read_csv(os.path.join(root, "resident", "results_resident.csv"))
     rs = rs[rs["verified"] == "yes"]
+    if not os.path.exists(os.path.join(rv, "faiss.csv")):
+        out += ["## 1. FAISS", "", "Bỏ qua: không có `faiss.csv` (FAISS không được cài trên máy chạy).", ""]
+    else:
+        out += faiss_section(rv, rs)
+    out += kernel_and_rest(root, rv)
+    with open(os.path.join(rv, "REVIEW.md"), "w") as f:
+        f.write("\n".join(out) + "\n")
+    print("wrote", os.path.join(rv, "REVIEW.md"), "and fig_scaling.png")
+
+
+def faiss_section(rv, rs):
+    out = []
+    fa = pd.read_csv(os.path.join(rv, "faiss.csv"))
     cpu_wins = [0, 0]
     out += ["## 1. \"CPU đối chứng tự viết có yếu không? Code GPU so với thư viện chuẩn thì sao?\"", "",
             "So với **FAISS 1.14.1 `IndexFlatL2`** (exact, dùng BLAS/cuBLAS), cùng dữ liệu và query (đã kiểm tra "
@@ -76,7 +88,11 @@ def main():
             "(trường hợp ngược lại được thấy rõ trong bảng), nên không phải là một đối thủ yếu. FAISS GPU nhanh hơn code GPU của nhóm khi batch lớn (Q ≥ 100), vì FAISS tính khoảng cách "
             "bằng nhân ma trận cuBLAS cộng WarpSelect, những kỹ thuật spec không cho dùng. Với 1 query thì code "
             "của nhóm nhanh hơn FAISS.", ""]
+    return out
 
+
+def kernel_and_rest(root, rv):
+    out = []
     # ---- 2. Kernel efficiency ---------------------------------------------------------------
     def kern(fname):
         rows = list(csv.reader(open(os.path.join(rv, fname))))
@@ -93,6 +109,9 @@ def main():
     for fname, name, q, calls in [("nsys_resident_q1_k2_cuda_gpu_kern_sum.csv", "warp_row_distances", 1, 2),
                                   ("nsys_resident_q100_k1_cuda_gpu_kern_sum.csv", "thread_row_distances", 100, 2),
                                   ("nsys_resident_q100_k3_cuda_gpu_kern_sum.csv", "tiled_distances", 100, 2)]:
+        if not os.path.exists(os.path.join(rv, fname)):
+            out.append(f"| `{name}` | {q} | (không có trace nsys) | | | |")
+            continue
         tot, _ = kern(fname)[name]
         t = tot / calls / 1e9
         bw = xbytes * (q if name != "tiled_distances" else 1) / t / 1e9
@@ -207,9 +226,7 @@ def main():
             "Lúc nghỉ, GPU hạ xung và hạ PCIe xuống Gen1; khi tải, GPU chạy ở 1777 MHz với PCIe Gen4 x16. "
             "Benchmark luôn có các lần warm-up trước khi đo để GPU kịp lên xung.", ""]
 
-    with open(os.path.join(rv, "REVIEW.md"), "w") as f:
-        f.write("\n".join(out) + "\n")
-    print("wrote", os.path.join(rv, "REVIEW.md"), "and fig_scaling.png")
+    return out
 
 
 if __name__ == "__main__":
