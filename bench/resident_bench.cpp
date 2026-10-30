@@ -59,7 +59,11 @@ int run_resident_suite(const ResidentOptions& opt) {
     if (opt.repeat < 1 || opt.warmup < 0) throw std::invalid_argument("--repeat must be >= 1, --warmup >= 0");
     const std::vector<int> qs = parse_list(opt.queries);
     struct W { int N, D, k; };
-    const W workloads[] = {{100000, 64, 10}, {1000000, 128, 10}};
+    std::vector<W> workloads = {{100000, 64, 10}, {1000000, 128, 10}};
+    if (!opt.workloads.empty()) {
+        workloads.clear();
+        for (const auto& w : parse_workloads(opt.workloads)) workloads.push_back({w.N, w.D, w.k});
+    }
 
     std::string reason;
     const bool gpu = knn::detail::gpu_available(&reason);
@@ -130,7 +134,7 @@ int run_resident_suite(const ResidentOptions& opt) {
 
             struct M { const char* name; bool needs_gpu; int max_q; std::function<Lists(double*)> fn; const char* note; };
             const std::vector<M> modes = {
-                {"cpu_mt_loop", false, 100,
+                {"cpu_mt_loop", false, opt.loop_max_q,
                  [&](double*) {
                      Lists out;
                      for (int qi = 0; qi < Q; ++qi)
@@ -142,7 +146,7 @@ int run_resident_suite(const ResidentOptions& opt) {
                 {"cpu_batch", false, 1 << 30,
                  [&](double*) { return knn::resident::cpu_batch_knn(X, Qv, w.N, w.D, Q, w.k); },
                  "all queries per call; cache-blocked; AVX2 (-march=native); all hardware threads"},
-                {"gpu_v2_opt_loop", true, 100,
+                {"gpu_v2_opt_loop", true, opt.loop_max_q,
                  [&](double*) {
                      Lists out;
                      for (int qi = 0; qi < Q; ++qi)

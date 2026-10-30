@@ -79,6 +79,23 @@ struct Row {
 
 }  // namespace
 
+std::vector<WorkloadSpec> parse_workloads(const std::string& s) {
+    std::vector<WorkloadSpec> v;
+    std::stringstream ss(s);
+    std::string tok;
+    while (std::getline(ss, tok, ',')) {
+        if (tok.empty()) continue;
+        WorkloadSpec w{};
+        char c1 = 0, c2 = 0;
+        std::stringstream ts(tok);
+        if (!(ts >> w.N >> c1 >> w.D >> c2 >> w.k) || c1 != ':' || c2 != ':')
+            throw std::invalid_argument("--workloads: expected N:D:k, got '" + tok + "'");
+        v.push_back(w);
+    }
+    if (v.empty()) throw std::invalid_argument("--workloads: empty");
+    return v;
+}
+
 std::string system_info() {
     std::ostringstream o;
     o << "cpu: " << after_colon_or_eq(first_line_with("/proc/cpuinfo", "model name")) << "\n";
@@ -104,6 +121,10 @@ int run_benchmark_suite(const SuiteOptions& opt) {
     if (opt.repeat < 1 || opt.warmup < 0) throw std::invalid_argument("--repeat must be >= 1, --warmup >= 0");
 
     std::vector<Workload> workloads = {{10000, 32, 10}, {100000, 64, 10}, {1000000, 128, 10}};
+    if (!opt.workloads.empty()) {
+        workloads.clear();
+        for (const auto& w : parse_workloads(opt.workloads)) workloads.push_back({w.N, w.D, w.k});
+    }
     if (opt.vary_k)
         for (int k : {1, 5, 10, 16}) workloads.push_back({100000, 128, k});
 

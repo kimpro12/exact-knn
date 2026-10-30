@@ -27,6 +27,7 @@ void usage() {
         "  knn_bench --mode gpu_resident [--batch 100] [--kernel 0..3] [--N ..] [--D ..] [--k ..]   (extension)\n"
         "  knn_bench --verify [--seed 42]\n"
         "  knn_bench --suite [--repeat 20] [--warmup 3] [--output bench/results.csv] [--vary-k] [--seed 42]\n"
+        "            [--workloads N:D:k,...]\n"
         "  knn_bench --suite-resident [--repeat 5] [--warmup 1] [--queries 1,10,100,1000]\n"
         "            [--output bench/results_resident.csv] [--seed 42]   (extension: X resident on GPU)\n"
         "  knn_bench --info");
@@ -40,6 +41,8 @@ struct Args {
     std::uint64_t seed = 42;
     bool verify = false, suite = false, vary_k = false, info = false, suite_resident = false;
     std::string queries = "1,10,100,1000";
+    std::string workloads;
+    int loop_max_q = 100;
 };
 
 long long to_int(const std::string& flag, const char* v) {
@@ -80,6 +83,8 @@ Args parse(int argc, char** argv) {
         else if (f == "--suite") a.suite = true;
         else if (f == "--suite-resident") a.suite_resident = true;
         else if (f == "--queries") a.queries = val();
+        else if (f == "--workloads") a.workloads = val();
+        else if (f == "--loop-max-q") a.loop_max_q = to_i32(f, val());
         else if (f == "--vary-k") a.vary_k = true;
         else if (f == "--info") a.info = true;
         else if (f == "--help" || f == "-h") { usage(); std::exit(0); }
@@ -96,8 +101,12 @@ int run_resident(const Args& a) {
         return 2;
     }
     if (a.N < 1 || a.D < 1 || a.batch < 1) throw std::invalid_argument("--N, --D and --batch must be >= 1");
-    const auto X = knn::datagen::uniform(static_cast<std::size_t>(a.N) * a.D, knn::datagen::x_seed(a.seed));
-    const auto Q = knn::datagen::uniform(static_cast<std::size_t>(a.batch) * a.D, knn::datagen::q_seed(a.seed));
+    const bool grid = a.data == "grid";
+    const std::size_t nd = static_cast<std::size_t>(a.N) * a.D, qd = static_cast<std::size_t>(a.batch) * a.D;
+    const auto X = grid ? knn::datagen::grid(nd, knn::datagen::x_seed(a.seed))
+                        : knn::datagen::uniform(nd, knn::datagen::x_seed(a.seed));
+    const auto Q = grid ? knn::datagen::grid(qd, knn::datagen::q_seed(a.seed))
+                        : knn::datagen::uniform(qd, knn::datagen::q_seed(a.seed));
     auto t0 = std::chrono::steady_clock::now();
     knn::resident::GpuIndex index(X, a.N, a.D);
     const double build = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
@@ -189,6 +198,8 @@ int main(int argc, char** argv) {
             o.output = a.output == "bench/results.csv" ? "bench/results_resident.csv" : a.output;
             o.seed = a.seed;
             o.queries = a.queries;
+            o.workloads = a.workloads;
+            o.loop_max_q = a.loop_max_q;
             return knn_bench::run_resident_suite(o);
         }
         if (a.suite) {
@@ -198,6 +209,7 @@ int main(int argc, char** argv) {
             o.output = a.output;
             o.vary_k = a.vary_k;
             o.seed = a.seed;
+            o.workloads = a.workloads;
             return knn_bench::run_benchmark_suite(o);
         }
         if (a.mode == "gpu_resident") return run_resident(a);

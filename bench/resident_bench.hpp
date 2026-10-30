@@ -12,6 +12,8 @@ struct ResidentOptions {
     std::string output = "bench/results_resident.csv";
     std::string queries = "1,10,100,1000";  // batch sizes Q
     std::uint64_t seed = 42;
+    std::string workloads;  // "N:D:k,..." (empty = 100000:64:10,1000000:128:10)
+    int loop_max_q = 100;   // per-query loop modes only for Q <= this
 };
 
 int run_resident_suite(const ResidentOptions& opt);
