@@ -47,6 +47,8 @@ cmake -S . -B build-cpu -DKNN_ENABLE_CUDA=OFF && cmake --build build-cpu -j
 ./build/knn_bench --mode gpu_v2     --N 100000 --D 64 --k 10 --seed 42
 ./build/knn_bench --mode gpu_v1_opt --N 100000 --D 64 --k 10 --seed 42   # mở rộng
 ./build/knn_bench --mode gpu_v2_opt --N 100000 --D 64 --k 10 --seed 42   # mở rộng; --chunk-bytes N để thử kích thước chunk
+./build/knn_bench --mode gpu_resident --N 1000000 --D 128 --k 10 --batch 100   # mở rộng: X thường trú trên GPU
+./build/knn_bench --suite-resident --queries 1,10,100,1000                     # mở rộng: benchmark kịch bản resident
 ./build/knn_bench --verify --seed 42
 ./build/knn_bench --suite --repeat 20 --output bench/results.csv          # thêm --vary-k cho k=1/5/10/16
 python3 scripts/plot.py bench/results.csv bench                          # cần matplotlib + pandas
@@ -60,7 +62,7 @@ ctest --test-dir build --output-on-failure
 
 ## Tính đúng (correctness)
 
-Trên **RTX 3060**, `--verify` cho **273 PASS, 0 FAIL, 0 SKIP**, gồm cả V1-opt, V2-opt và CPU-MT (`bench/results/pcie_x16/verify_gpu.txt`). Bản CPU-only cho 84 PASS và 189 SKIP.
+Trên **RTX 3060**, `--verify` cho **299 PASS, 0 FAIL, 0 SKIP**, gồm cả các bản mở rộng V1-opt, V2-opt, CPU-MT và resident (`bench/results/pcie_x16/verify_gpu.txt`). Bản CPU-only cho 89 PASS và 210 SKIP.
 
 Nguồn giá trị kỳ vọng (expected) trong test:
 - fixture tính tay, ví dụ T01 5 điểm và T03 với N=k=20;
@@ -112,8 +114,31 @@ Quét k với N=100k, D=128 và k = 1/5/10/16: V1 đạt 1.42×, V2 1.59–1.63�
 - **Thứ quyết định kết quả là đường truyền PCIe, không phải GPU.** Cùng card, cùng CPU, nhưng H2D 512 MB mất 179 ms trên máy x4 (khoảng 2.9 GB/s) và chỉ 33.4 ms trên máy x16 (khoảng 15.4 GB/s, pageable). Nhờ vậy, ở workload 1M, V2 đổi từ chậm hơn CPU (0.43×) thành nhanh hơn CPU (1.59×).
 - **Phần tính toán trên GPU gần như không đổi giữa hai máy:** kernel distance 1M×128 mất 3.0 ms, top-k mất 0.31 ms. Top-k trên CPU (phần CPU của V1) mất khoảng 9 ms, nên V2 luôn nhanh hơn V1, và V2-opt luôn nhanh hơn V1-opt. Riêng workload 10k thì V1 ≈ V2 (cùng 0.294 ms), vì top-k trên 10k phần tử chỉ mất 0.02 ms.
 - **Bản -opt lấy lại phần overhead của host.** Trên máy x16, khoảng 19 ms trong thời gian V2 ở workload 1M là overhead phía host: quét kiểm tra 512 MB, cấp phát và giải phóng 512 MB. Timeline cho thấy rõ điều này: ở V2, phần việc trên GPU chỉ kéo dài 36.8 ms trong tổng 55.5 ms. Bản -opt gộp và chồng các bước này lại, nên phần việc trên GPU (khoảng 31 ms) gần như trùng với tổng thời gian. Pipeline H2D + distance mất khoảng 30–31 ms cho 512 MB. V1-opt (40.0 ms) chậm hơn V2-opt (30.6 ms) gần đúng bằng thời gian chọn top-k trên CPU (9.05 ms). Chunk 4 MiB là tốt nhất trong các kích thước đã thử với V2-opt (`chunk_sweep_v2_opt.txt`: 1 MiB ≈ 33.0 ms, 4 MiB ≈ 31.0, 16 MiB ≈ 37.4, 64 MiB ≈ 50.0).
-- **CPU đa luồng thắng mọi bản GPU trên máy này.** CPU-MT dùng 12 luồng, chỉ mất 16.8 ms ở workload 1M, nhanh hơn V2-opt (30.6 ms) khoảng 1.8 lần. Lý do: dữ liệu đã sẵn trong RAM, CPU đọc trực tiếp với băng thông bộ nhớ cao hơn nhiều so với đường copy qua PCIe (khoảng 16 GB/s). Với bài toán chỉ có **một query mỗi lần gọi** và X nằm trên host, GPU không thể nhanh hơn thời gian copy X lên. GPU chỉ thực sự có lợi khi X được giữ sẵn trên GPU và phục vụ nhiều query; khi đó phần tính toán chỉ tốn khoảng 3.3 ms cho mỗi query. Mô hình này nằm ngoài contract hiện tại.
+- **CPU đa luồng thắng mọi bản GPU trong contract một query mỗi lần gọi.** CPU-MT dùng 12 luồng, chỉ mất 16.8 ms ở workload 1M, nhanh hơn V2-opt (30.6 ms) khoảng 1.8 lần. Lý do: dữ liệu đã sẵn trong RAM, CPU đọc trực tiếp với băng thông bộ nhớ cao hơn nhiều so với đường copy qua PCIe (khoảng 16 GB/s). Với bài toán chỉ có **một query mỗi lần gọi** và X nằm trên host, GPU không thể nhanh hơn thời gian copy X lên. GPU chỉ thực sự có lợi khi X được giữ sẵn trên GPU và phục vụ nhiều query; khi đó phần tính toán chỉ tốn khoảng 3.3 ms cho mỗi query. Mô hình này nằm ngoài contract hiện tại, và đã được đo ở mục "Kịch bản mở rộng" bên dưới: GPU nhanh hơn CPU tốt nhất 6–24×.
 - **Workload 10k vẫn thua V0 ở mọi bản GPU**, kể cả V2-opt (0.96×). Với input chỉ 1.3 MB, chi phí cố định của mỗi lần gọi đã lớn hơn toàn bộ thời gian V0 (0.14 ms).
+
+## Kịch bản mở rộng: X thường trú trên GPU + batch query
+
+Theo contract của spec (mỗi lần gọi 1 query, X nằm trên host), mọi bản GPU đều bị chặn dưới bởi thời gian copy X qua PCIe, nên CPU đa luồng thắng. Trong thực tế, các hệ thống tìm kiếm vector như FAISS không chạy theo cách đó: chúng **nạp X lên GPU một lần** rồi trả lời nhiều query. `knn::resident::GpuIndex` (`src/cuda_resident.cu`) cài đặt kịch bản này:
+
+- **Kernel khoảng cách coalesced:** với batch nhỏ (< 8 query), mỗi warp xử lý một dòng, mỗi bước cả warp đọc một đoạn 128 byte liền nhau. Với batch lớn, mỗi block tính một ô 64 dòng × 64 query trong shared memory, nên mỗi phần tử X đọc từ DRAM được dùng lại cho 64 query. Khoảng cách tính trực tiếp bằng Σ(x−q)², không dùng công thức khai triển, nên không bị mất chính xác do triệt tiêu.
+- **Top-k theo batch:** mỗi thread giữ 16 ứng viên đã sắp xếp trong thanh ghi, nên mỗi block chọn từ 4096 ứng viên. Mọi query của batch được xử lý trong cùng một lần launch. Thuật toán vẫn exact và vẫn dùng thứ tự `(distance2, id)`.
+- **So sánh công bằng:** đối thủ là CPU tốt nhất ở từng cột, gồm CPU-MT gọi từng query và `cpu_batch` (chia khối X vừa cache rồi dùng lại cho mọi query, AVX2 qua `-march=native`, dùng mọi luồng). Dữ liệu cũng nằm sẵn trong RAM. Thời gian nạp X lên GPU một lần được ghi riêng.
+
+Thời gian trung bình **mỗi query** (ms), máy PCIe x16, N=1M, D=128, k=10 (`bench/results/pcie_x16/resident/`):
+
+| | Q=1 | Q=10 | Q=100 | Q=1000 |
+|---|---:|---:|---:|---:|
+| CPU nhanh nhất (CPU-MT hoặc CPU batch) | 15.3 | 4.14 | 3.51 | 3.51 |
+| GPU resident, kernel thread-per-row của spec | 2.77 | 2.73 | 2.75 | 2.74 |
+| **GPU resident, kernel coalesced/tiled** | **1.61** | **0.681** | **0.216** | **0.212** |
+| **Speedup so với CPU nhanh nhất** | **9.6×** | **6.1×** | **16.2×** | **16.6×** |
+
+Với N=100k, D=64, speedup lần lượt là 6.1× / 5.5× / 15.1× / 23.9×. Nạp X lên GPU một lần mất 51.5 ms (1M) và 2.4 ms (100k), được bù lại chỉ sau khoảng **4 query**. Kernel coalesced/tiled nhanh hơn kernel thread-per-row 1.4–1.7× khi chỉ có 1 query và 12–14× khi batch ≥ 100. Bảng đầy đủ ở [`bench/results/pcie_x16/resident/resident.md`](bench/results/pcie_x16/resident/resident.md).
+
+![resident](bench/results/pcie_x16/resident/fig_resident.png)
+
+Tính đúng: test T15 so mọi query của batch với oracle, chạy với cả 4 kernel, với tile và batch query bị cắt lẻ. Mọi lần chạy trong benchmark đều được verify. `compute-sanitizer` báo 36/36 lần chạy 0 lỗi (`resident/sanitizer_resident.txt`).
 
 ## Phương pháp đo (công bằng)
 
@@ -147,6 +172,10 @@ src/cuda_distances.cu      distance kernel, gpu_compute_distances, thông tin GP
 src/cuda_topk.cu           V2: Top-k phân tầng trên GPU (dùng chung với V2-opt)
 src/cuda_opt.cu            V1-opt / V2-opt (mở rộng): pipeline pinned + bộ nhớ cache
 src/cpu_knn_mt.cpp         CPU-MT (mở rộng): CPU đa luồng
+src/cuda_resident.cu       GpuIndex (mở rộng): X thường trú, kernel coalesced/tiled, top-k theo batch
+src/cpu_batch.cpp          CPU batch (mở rộng): đối thủ CPU cho kịch bản resident (-march=native)
+src/knn_resident.hpp       khai báo nội bộ của kịch bản resident
+bench/resident_bench.*     harness benchmark kịch bản resident
 src/knn_gpu_opt.hpp        khai báo nội bộ của V1-opt / V2-opt
 src/gpu_unavailable.cpp    chỉ dùng cho bản -DKNN_ENABLE_CUDA=OFF (hàm GPU throw)
 src/knn_validate.hpp, src/cuda_common.cuh, src/datagen.hpp, src/gpu_info.hpp   helper nội bộ
@@ -159,6 +188,7 @@ bench/results/comparison.md  bảng so sánh V0/V1/V2 sinh từ CSV
 scripts/plot.py            vẽ biểu đồ từ CSV thật
 scripts/make_table.py      sinh bảng so sánh từ CSV thật
 scripts/nsys_timeline.py   trích và vẽ timeline một lần gọi từ trace Nsight Systems
+scripts/resident_report.py bảng và biểu đồ cho kịch bản resident
 report/                    phần báo cáo GPU và CPU/evaluation
 specs/                     spec gốc
 ```

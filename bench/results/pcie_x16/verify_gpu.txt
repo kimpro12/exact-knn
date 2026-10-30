@@ -268,14 +268,40 @@ GPU: NVIDIA GeForce RTX 3060 (CC 8.6, 11.6 GiB, 28 SMs) | CUDA driver API 13.2 |
 [PASS] T14  gpu_v2_opt N=257     D=3    k=5   seed=448B     opt chunked pipeline (tiny chunks)
 [PASS] T14  gpu_v2_opt N=257     D=3    k=5   seed=4096B    opt chunked pipeline (tiny chunks)
 [PASS] T14  gpu_v2_opt N=5000    D=8    k=4   seed=1KiB     opt rejects NaN in a late chunk, then still works
-       note: max |gpu - exact| = 2.65e-09; h2d 0.0048 ms, kernel 0.0044 ms, d2h 0.0065 ms
+[PASS] T15  cpu_batch  N=20      D=4    k=20  seed=42/q3    cpu_batch_knn, all queries vs oracle
+[PASS] T15  res_auto   N=20      D=4    k=20  seed=42/q3    GpuIndex search, all queries vs oracle
+[PASS] T15  res_thread-row N=20      D=4    k=20  seed=42/q3    GpuIndex search, all queries vs oracle
+[PASS] T15  res_warp-row N=20      D=4    k=20  seed=42/q3    GpuIndex search, all queries vs oracle
+[PASS] T15  res_tiled  N=20      D=4    k=20  seed=42/q3    GpuIndex search, all queries vs oracle
+[PASS] T15  cpu_batch  N=257     D=8    k=10  seed=42/q9    cpu_batch_knn, all queries vs oracle
+[PASS] T15  res_auto   N=257     D=8    k=10  seed=42/q9    GpuIndex search, all queries vs oracle
+[PASS] T15  res_thread-row N=257     D=8    k=10  seed=42/q9    GpuIndex search, all queries vs oracle
+[PASS] T15  res_warp-row N=257     D=8    k=10  seed=42/q9    GpuIndex search, all queries vs oracle
+[PASS] T15  res_tiled  N=257     D=8    k=10  seed=42/q9    GpuIndex search, all queries vs oracle
+[PASS] T15  cpu_batch  N=10007   D=16   k=32  seed=42/q70   cpu_batch_knn, all queries vs oracle
+[PASS] T15  res_auto   N=10007   D=16   k=32  seed=42/q70   GpuIndex search, all queries vs oracle
+[PASS] T15  res_thread-row N=10007   D=16   k=32  seed=42/q70   GpuIndex search, all queries vs oracle
+[PASS] T15  res_warp-row N=10007   D=16   k=32  seed=42/q70   GpuIndex search, all queries vs oracle
+[PASS] T15  res_tiled  N=10007   D=16   k=32  seed=42/q70   GpuIndex search, all queries vs oracle
+[PASS] T15  cpu_batch  N=100000  D=16   k=10  seed=42/q5    cpu_batch_knn, all queries vs oracle
+[PASS] T15  res_auto   N=100000  D=16   k=10  seed=42/q5    GpuIndex search, all queries vs oracle
+[PASS] T15  res_thread-row N=100000  D=16   k=10  seed=42/q5    GpuIndex search, all queries vs oracle
+[PASS] T15  res_warp-row N=100000  D=16   k=10  seed=42/q5    GpuIndex search, all queries vs oracle
+[PASS] T15  res_tiled  N=100000  D=16   k=10  seed=42/q5    GpuIndex search, all queries vs oracle
+[PASS] T15  cpu_batch  N=4097    D=33   k=16  seed=42/q65   cpu_batch_knn, all queries vs oracle
+[PASS] T15  res_auto   N=4097    D=33   k=16  seed=42/q65   GpuIndex search, all queries vs oracle
+[PASS] T15  res_thread-row N=4097    D=33   k=16  seed=42/q65   GpuIndex search, all queries vs oracle
+[PASS] T15  res_warp-row N=4097    D=33   k=16  seed=42/q65   GpuIndex search, all queries vs oracle
+[PASS] T15  res_tiled  N=4097    D=33   k=16  seed=42/q65   GpuIndex search, all queries vs oracle
+[PASS] T15  res_auto   N=100     D=4    k=33  seed=fixture  GpuIndex rejects k>32, wrong Q size, NaN in Q
+       note: max |gpu - exact| = 2.65e-09; h2d 0.0051 ms, kernel 0.0069 ms, d2h 0.0083 ms
 [PASS] GD   gpu        N=1       D=1    k=0   seed=42       gpu_compute_distances vs CPU distances
-       note: max |gpu - exact| = 0; h2d 0.0050 ms, kernel 0.0041 ms, d2h 0.0062 ms
+       note: max |gpu - exact| = 0; h2d 0.0045 ms, kernel 0.0041 ms, d2h 0.0058 ms
 [PASS] GD   gpu        N=5       D=2    k=0   seed=42       gpu_compute_distances vs CPU distances
-       note: max |gpu - exact| = 8.72e-07; h2d 0.0053 ms, kernel 0.0058 ms, d2h 0.0059 ms
+       note: max |gpu - exact| = 8.72e-07; h2d 0.0054 ms, kernel 0.0041 ms, d2h 0.0059 ms
 [PASS] GD   gpu        N=257     D=8    k=0   seed=42       gpu_compute_distances vs CPU distances
-       note: max |gpu - exact| = 4.33e-06; h2d 0.0115 ms, kernel 0.0041 ms, d2h 0.0121 ms
+       note: max |gpu - exact| = 4.33e-06; h2d 0.0103 ms, kernel 0.0041 ms, d2h 0.0123 ms
 [PASS] GD   gpu        N=1003    D=16   k=0   seed=42       gpu_compute_distances vs CPU distances
-       note: max |gpu - exact| = 6.18e-06; h2d 0.1023 ms, kernel 0.0123 ms, d2h 0.0163 ms
+       note: max |gpu - exact| = 6.18e-06; h2d 0.0992 ms, kernel 0.0133 ms, d2h 0.0144 ms
 [PASS] GD   gpu        N=10000   D=32   k=0   seed=42       gpu_compute_distances vs CPU distances
-== summary: 273 PASS, 0 FAIL, 0 SKIP ==
+== summary: 299 PASS, 0 FAIL, 0 SKIP ==

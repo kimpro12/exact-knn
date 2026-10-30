@@ -109,4 +109,23 @@ Dùng `nsys profile --trace=cuda` cho một lần gọi ở workload 1M×128, k=
 
 Bản mở rộng CPU-MT (`src/cpu_knn_mt.cpp`, 12 luồng trên Ryzen 5600X) mất 16.8 ms ở workload 1M, nhanh hơn mọi bản GPU. Lý do: X đã nằm sẵn trong RAM, CPU đọc trực tiếp với băng thông bộ nhớ cao hơn nhiều so với đường PCIe khoảng 16 GB/s mà GPU phải dùng. Với contract một query mỗi lần gọi và X nằm trên host, giới hạn dưới của mọi bản GPU chính là thời gian copy X lên (khoảng 30 ms cho 512 MB), lớn hơn toàn bộ thời gian của CPU-MT. Lợi thế thật của GPU (distance + top-k chỉ khoảng 3.3 ms) chỉ phát huy khi X được giữ sẵn trên GPU cho nhiều query.
 
+## 12. Kịch bản mở rộng: X thường trú trên GPU, batch query, kernel coalesced (`src/cuda_resident.cu`)
+
+**Đổi giả định so với spec:** X được nạp lên GPU một lần (`GpuIndex`, mất 51.5 ms ở 1M×128), sau đó mỗi lần gọi trả lời Q query. Đây là cách các hệ thống tìm kiếm vector thực tế vận hành. Kết quả của mục này không thay cho V0/V1/V2.
+
+- **Kernel warp-per-row** (dùng khi < 8 query): mỗi warp xử lý một dòng, mỗi lane lấy các phần tử j = lane, lane+32, … nên mỗi bước cả warp đọc đúng một đoạn 128 byte liền nhau, sau đó cộng dồn bằng `__shfl_xor_sync`. Với 1 query ở 1M×128, kernel này cùng top-k mất 1.61 ms, so với 2.77 ms khi dùng kernel thread-per-row của spec trên cùng dữ liệu đã nằm trên GPU.
+- **Kernel tiled** (dùng khi ≥ 8 query): block 16×16 thread tính một ô 64 dòng × 64 query; mỗi thread giữ 4×4 bộ cộng dồn. X và Q được đưa vào shared memory theo từng lát 16 chiều (có pad +1 để tránh bank conflict). Mỗi phần tử X đọc từ DRAM được dùng cho 64 query, nên kernel chuyển từ bị giới hạn băng thông sang bị giới hạn tính toán. Khoảng cách vẫn tính trực tiếp Σ(x−q)² để giữ độ chính xác.
+- **Top-k theo batch:** `blockIdx.y` là chỉ số query. Mỗi thread nạp 16 ứng viên (đọc liền mạch), sắp xếp bằng mạng odd-even transposition hoàn toàn trong thanh ghi, rồi block chạy k vòng argmin trên các phần tử đầu danh sách của từng thread; thread thắng tiến con trỏ đầu lên một. Mỗi block chọn từ 4096 ứng viên, nên 1M ứng viên chỉ cần 2 tầng (1M → 245 block × k → 1 block). Lập luận exact giống V2: mọi ứng viên bị loại đều có ít nhất k ứng viên nhỏ hơn trong cùng block.
+
+Thời gian mỗi query (ms), 1M×128, k=10, máy x16:
+
+| Q | CPU nhanh nhất | GPU resident (thread-row) | GPU resident (coalesced/tiled) | Speedup so với CPU nhanh nhất |
+|---:|---:|---:|---:|---:|
+| 1 | 15.3 (CPU-MT) | 2.77 | 1.61 | 9.6× |
+| 10 | 4.14 (CPU batch) | 2.73 | 0.681 | 6.1× |
+| 100 | 3.51 (CPU batch) | 2.75 | 0.216 | 16.2× |
+| 1000 | 3.51 (CPU batch) | 2.74 | 0.212 | 16.6× |
+
+Kernel thread-per-row không được lợi gì từ batch (khoảng 2.75 ms mỗi query ở mọi Q), vì mỗi query vẫn phải đọc lại toàn bộ 512 MB. Kernel tiled thì giảm còn 0.21 ms mỗi query: 512 MB × 1000 query được xử lý trong 212 ms, nhờ X được dùng lại trong shared memory. Bảng đầy đủ cho cả 100k×64 ở `bench/results/pcie_x16/resident/resident.md`. Tính đúng được kiểm tra bằng T15 (26 case, mọi query so với oracle) và sanitizer (36/36 lần chạy 0 lỗi).
+
 Không tuyên bố đã cài đặt WarpSelect, và không lấy thời gian kernel đơn lẻ để kết luận về hiệu năng toàn pipeline.

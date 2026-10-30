@@ -13,7 +13,7 @@ Cho X gồm N vector float32 D chiều (row-major) và một truy vấn q, cần
 
 ## 3. Ma trận test và kết quả quan sát được
 
-Chạy `knn_bench --verify --seed 42` trên RTX 3060 cho kết quả **273 PASS, 0 FAIL, 0 SKIP** (`bench/results/pcie_x16/verify_gpu.txt`). Con số này gồm cả các bản mở rộng `cpu_mt`, `gpu_v1_opt` và `gpu_v2_opt`: chúng chạy toàn bộ T01–T13 giống V0/V1/V2; riêng hai bản -opt chạy thêm T14 (chunk rất nhỏ). Trước khi có các bản mở rộng, máy x4 cho 130/130 PASS. Bản CPU-only cho 84 PASS (V0 và CPU-MT), 0 FAIL, 189 SKIP; các case GPU SKIP kèm lý do "built with KNN_ENABLE_CUDA=OFF".
+Chạy `knn_bench --verify --seed 42` trên RTX 3060 cho kết quả **299 PASS, 0 FAIL, 0 SKIP** (`bench/results/pcie_x16/verify_gpu.txt`). Con số này gồm cả các bản mở rộng `cpu_mt`, `gpu_v1_opt` và `gpu_v2_opt`: chúng chạy toàn bộ T01–T13 giống V0/V1/V2; riêng hai bản -opt chạy thêm T14 (chunk rất nhỏ). Trước khi có các bản mở rộng, máy x4 cho 130/130 PASS. Thêm T15 (26 case) cho kịch bản resident. Bản CPU-only cho 89 PASS (V0, CPU-MT, CPU batch), 0 FAIL, 210 SKIP; các case GPU SKIP kèm lý do "built with KNN_ENABLE_CUDA=OFF".
 
 | ID | Input | Expected | cpu (và cpu_mt) | gpu_v1 (và _opt) | gpu_v2 (và _opt) |
 |---|---|---|---|---|---|
@@ -90,4 +90,5 @@ Dữ liệu ở `bench/results/pcie_x16/`. Cấu hình chạy giống mục 5: 3
 - Workload 10k vẫn thua CPU ở mọi bản GPU, vì chi phí cố định mỗi lần gọi đã lớn hơn 0.14 ms.
 - V1-opt và V2-opt là phần mở rộng (xem `report/gpu_section.md` §9), đạt lần lượt 1.88–2.21× và 2.42–2.89× ở N ≥ 100k. Thứ tự V1-opt < V2-opt giữ nguyên như V1 < V2, nên kết luận "chọn top-k trên GPU có lợi" vẫn đúng sau khi đã tối ưu phần truyền dữ liệu. Speedup chính thức theo spec vẫn là cột **V2**.
 - **CPU đa luồng (CPU-MT, 12 luồng) nhanh hơn mọi bản GPU**: 4.2–5.3× so với V0 ở N ≥ 100k, và nhanh hơn V2-opt khoảng 1.8× ở 1M (16.8 so với 30.6 ms). Đây là kết quả cần nêu thẳng trong báo cáo. Speedup của V2 so với V0 là đúng theo định nghĩa của spec, nhưng không có nghĩa GPU nhanh hơn một CPU dùng hết các nhân. Với một query mỗi lần gọi, thời gian copy X qua PCIe đã lớn hơn toàn bộ thời gian của CPU-MT (xem `report/gpu_section.md` §11).
+- **Khi đổi sang kịch bản X thường trú trên GPU** (mở rộng, `report/gpu_section.md` §12), GPU nhanh hơn CPU tốt nhất 6.1–16.6× ở 1M×128 và 5.5–23.9× ở 100k×64. "CPU tốt nhất" là bản nhanh hơn giữa CPU-MT gọi từng query và `cpu_batch` (chia khối X theo cache, AVX2, mọi luồng), và dữ liệu cũng nằm sẵn trong RAM. Thời gian nạp X lên GPU một lần được bù lại sau khoảng 4 query. Đây là kịch bản GPU có lợi thật sự; còn contract một query mỗi lần gọi của spec bị PCIe chặn, như đã phân tích ở trên.
 - Biểu đồ: `bench/results/pcie_x16/fig_latency.png`, `fig_speedup.png`, `fig_breakdown_v2.png`, và timeline Nsight `bench/results/pcie_x16/nsys/fig_timeline.png`.

@@ -1,0 +1,37 @@
+# compute-sanitizer, resident extension, Fri Oct 30 16:36:51 UTC 2026
+memcheck kernel=1 [--N 20 --D 4 --k 20 --batch 3] rc=0 ::  ERROR SUMMARY: 0 errors
+memcheck kernel=1 [--N 5000 --D 33 --k 32 --batch 70] rc=0 ::  ERROR SUMMARY: 0 errors
+memcheck kernel=1 [--N 100000 --D 16 --k 10 --batch 9] rc=0 ::  ERROR SUMMARY: 0 errors
+memcheck kernel=2 [--N 20 --D 4 --k 20 --batch 3] rc=0 ::  ERROR SUMMARY: 0 errors
+memcheck kernel=2 [--N 5000 --D 33 --k 32 --batch 70] rc=0 ::  ERROR SUMMARY: 0 errors
+memcheck kernel=2 [--N 100000 --D 16 --k 10 --batch 9] rc=0 ::  ERROR SUMMARY: 0 errors
+memcheck kernel=3 [--N 20 --D 4 --k 20 --batch 3] rc=0 ::  ERROR SUMMARY: 0 errors
+memcheck kernel=3 [--N 5000 --D 33 --k 32 --batch 70] rc=0 ::  ERROR SUMMARY: 0 errors
+memcheck kernel=3 [--N 100000 --D 16 --k 10 --batch 9] rc=0 ::  ERROR SUMMARY: 0 errors
+racecheck kernel=1 [--N 20 --D 4 --k 20 --batch 3] rc=0 ::  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+racecheck kernel=1 [--N 5000 --D 33 --k 32 --batch 70] rc=0 ::  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+racecheck kernel=1 [--N 100000 --D 16 --k 10 --batch 9] rc=0 ::  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+racecheck kernel=2 [--N 20 --D 4 --k 20 --batch 3] rc=0 ::  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+racecheck kernel=2 [--N 5000 --D 33 --k 32 --batch 70] rc=0 ::  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+racecheck kernel=2 [--N 100000 --D 16 --k 10 --batch 9] rc=0 ::  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+racecheck kernel=3 [--N 20 --D 4 --k 20 --batch 3] rc=0 ::  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+racecheck kernel=3 [--N 5000 --D 33 --k 32 --batch 70] rc=0 ::  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+racecheck kernel=3 [--N 100000 --D 16 --k 10 --batch 9] rc=0 ::  RACECHECK SUMMARY: 0 hazards displayed (0 errors, 0 warnings)
+synccheck kernel=1 [--N 20 --D 4 --k 20 --batch 3] rc=0 ::  ERROR SUMMARY: 0 errors
+synccheck kernel=1 [--N 5000 --D 33 --k 32 --batch 70] rc=0 ::  ERROR SUMMARY: 0 errors
+synccheck kernel=1 [--N 100000 --D 16 --k 10 --batch 9] rc=0 ::  ERROR SUMMARY: 0 errors
+synccheck kernel=2 [--N 20 --D 4 --k 20 --batch 3] rc=0 ::  ERROR SUMMARY: 0 errors
+synccheck kernel=2 [--N 5000 --D 33 --k 32 --batch 70] rc=0 ::  ERROR SUMMARY: 0 errors
+synccheck kernel=2 [--N 100000 --D 16 --k 10 --batch 9] rc=0 ::  ERROR SUMMARY: 0 errors
+synccheck kernel=3 [--N 20 --D 4 --k 20 --batch 3] rc=0 ::  ERROR SUMMARY: 0 errors
+synccheck kernel=3 [--N 5000 --D 33 --k 32 --batch 70] rc=0 ::  ERROR SUMMARY: 0 errors
+synccheck kernel=3 [--N 100000 --D 16 --k 10 --batch 9] rc=0 ::  ERROR SUMMARY: 0 errors
+initcheck kernel=1 [--N 20 --D 4 --k 20 --batch 3] rc=0 ::  ERROR SUMMARY: 0 errors
+initcheck kernel=1 [--N 5000 --D 33 --k 32 --batch 70] rc=0 ::  ERROR SUMMARY: 0 errors
+initcheck kernel=1 [--N 100000 --D 16 --k 10 --batch 9] rc=0 ::  ERROR SUMMARY: 0 errors
+initcheck kernel=2 [--N 20 --D 4 --k 20 --batch 3] rc=0 ::  ERROR SUMMARY: 0 errors
+initcheck kernel=2 [--N 5000 --D 33 --k 32 --batch 70] rc=0 ::  ERROR SUMMARY: 0 errors
+initcheck kernel=2 [--N 100000 --D 16 --k 10 --batch 9] rc=0 ::  ERROR SUMMARY: 0 errors
+initcheck kernel=3 [--N 20 --D 4 --k 20 --batch 3] rc=0 ::  ERROR SUMMARY: 0 errors
+initcheck kernel=3 [--N 5000 --D 33 --k 32 --batch 70] rc=0 ::  ERROR SUMMARY: 0 errors
+initcheck kernel=3 [--N 100000 --D 16 --k 10 --batch 9] rc=0 ::  ERROR SUMMARY: 0 errors
