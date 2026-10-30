@@ -1,6 +1,6 @@
 # Phần GPU (V1 distance và V2 full GPU)
 
-Mọi số liệu dưới đây lấy từ lần chạy thật trên **NVIDIA GeForce RTX 3060** (CC 8.6, 28 SM, 12 GB), driver 595.99.02, CUDA 13.2, PCIe x4 (theo `nvidia-smi`). Dữ liệu thô ở `bench/results.csv`.
+Mọi số liệu dưới đây lấy từ lần chạy thật trên **NVIDIA GeForce RTX 3060** (CC 8.6, 28 SM, 12 GB), driver 595.99.02, CUDA 13.2, trên hai máy vast.ai giống hệt nhau, chỉ khác link PCIe: **x4** (`bench/results/pcie_x4/`) và **x16** (`bench/results/pcie_x16/`). Mục 1–7 dùng số của máy x4; mục 8–9 so sánh với máy x16 và bản mở rộng V2-opt.
 
 ## 1. Luồng dữ liệu V0, V1, V2
 
@@ -50,7 +50,7 @@ Vì k ≤ 32 < 256 nên mỗi tầng luôn thu nhỏ tập ứng viên, và host
 
 `KNN_CUDA_CHECK` bọc mọi lời gọi API CUDA, và `cudaGetLastError()` được gọi sau mỗi lần launch. Khi có lỗi, code throw `std::runtime_error` kèm tên API, mã lỗi, file và dòng. `DeviceBuffer<T>` và `Event` là RAII nên bộ nhớ được giải phóng cả khi có exception. Đã chạy `compute-sanitizer` với memcheck, racecheck, synccheck và initcheck trên N=20, 257, 1003, 70000, k tới 32: kết quả 0 lỗi.
 
-## 6. Số liệu thành phần (CUDA events, median 20 lần)
+## 6. Số liệu thành phần trên máy PCIe x4 (CUDA events, median 20 lần)
 
 | Workload | H2D | distance | top-k (V2) | D2H V1 (N dist) | D2H V2 (k) | V2 end-to-end |
 |---|---:|---:|---:|---:|---:|---:|
@@ -66,6 +66,36 @@ Quét k với N=100k, D=128: top-k mất 0.013 / 0.025 / 0.043 / 0.070 ms ứng 
 - **Phần tính toán trên GPU thì nhanh.** Distance kernel 1M×128 mất 3.03 ms. Top-k trên GPU mất 0.29 ms, trong khi `select_topk_cpu` trên cùng N distances mất 8.9 ms. V2 còn bỏ được bước D2H 4 MB distances (1.28 ms) của V1. Nhờ đó V2 nhanh hơn V1 ở mọi workload: 10.4 ms ở 1M, 0.6 ms ở 100k.
 - **k tăng thì top-k chậm hơn.** Mỗi vòng có 2 lần `__syncthreads()` và k vòng chạy nối tiếp, nên thời gian top-k tăng gần tuyến tính theo k (0.013 → 0.070 ms từ k=1 đến k=16). Số tầng tăng theo log₂₅₆(N), mỗi tầng tốn thêm một lần launch kernel.
 - **N nhỏ thì chi phí cố định lấn át.** Ở 10k, chi phí launch, cấp phát và copy nhỏ (khoảng 0.7 ms) đã lớn hơn toàn bộ thời gian V0 (0.14 ms).
-- **Ngoài phạm vi spec, nhưng là hướng cải thiện:** dùng pinned memory, giữ X thường trú trên GPU cho nhiều query, batch nhiều query, kernel distance có truy cập coalesced (tiling bằng shared memory), hoặc dùng máy có PCIe x16.
+- **Ngoài phạm vi spec, nhưng là hướng cải thiện:** dùng pinned memory, giữ X thường trú trên GPU cho nhiều query, batch nhiều query, kernel distance có truy cập coalesced (tiling bằng shared memory), hoặc dùng máy có PCIe x16. Hai hướng đầu tiên và máy x16 đã được thử ở mục 8–9.
+
+## 8. Cùng code, máy PCIe x16
+
+Cùng mã nguồn, cùng RTX 3060 và Ryzen 5600X, chỉ khác link PCIe x16 (tối đa Gen4). Median 20 lần chạy:
+
+| Workload | H2D V2 | distance | top-k | V2 end-to-end | V0 CPU | Speedup V2 |
+|---|---:|---:|---:|---:|---:|---:|
+| 10k×32, k=10 | 0.104 | 0.012 | 0.019 | 0.297 | 0.138 | 0.46× |
+| 100k×64, k=10 | 1.19 | 0.138 | 0.043 | 2.12 | 3.48 | **1.64×** |
+| 1M×128, k=10 | 33.4 | 3.01 | 0.313 | 55.6 | 85.9 | **1.55×** |
+
+H2D 512 MB giảm từ 179 ms xuống 33.4 ms, tương đương khoảng 15.4 GB/s với pageable memory. Thời gian các kernel gần như không đổi. Như vậy cùng một bản V2 đã đổi từ thua CPU (0.43×) sang thắng CPU (1.55×), và điều quyết định là đường truyền PCIe chứ không phải GPU. Khi H2D đã nhanh, overhead phía host trở thành phần đáng kể: khoảng 34% thời gian V2 ở 1M (≈ 19 ms) dùng cho quét kiểm tra NaN/Inf trên 512 MB và cho `cudaMalloc`/`cudaFree` 512 MB mỗi lần gọi.
+
+## 9. Bản mở rộng V2-opt (ngoài spec, `src/cuda_v2_opt.cu`)
+
+V2-opt **không thay đổi contract**: đầu vào, cách validate, k ≤ 32 và kết quả đều giống V2. Nó dùng lại đúng distance kernel và `launch_hierarchical_topk` của V2, chỉ thay đổi phía host:
+
+1. **Pipeline theo chunk:** X được chia thành các chunk 4 MiB. Với chunk c, host copy dữ liệu vào pinned buffer `c mod 2` và đồng thời kiểm tra NaN/Inf trong cùng vòng lặp. Sau đó `cudaMemcpyAsync` đưa chunk lên GPU và launch distance kernel cho các dòng của chunk, cả hai trên stream `c mod 2`. Trước khi ghi đè một pinned buffer, host chờ event báo H2D trước đó từ buffer này đã xong. Nhờ vậy việc copy vào staging trên CPU, DMA H2D và kernel của các chunk khác nhau chạy chồng lên nhau. Cuối cùng stream 0 chờ stream 1 qua event rồi chạy Top-k.
+2. **Bộ nhớ dùng lại:** device buffer, pinned buffer, stream và event được cache theo kiểu chỉ tăng kích thước, có mutex bảo vệ, và giải phóng bằng `release_gpu_opt_resources()`.
+3. **Tính đúng:** test T14 ép chunk 4 B, 448 B và 4 KiB (hàng nghìn chunk, số dòng lẻ) và so với oracle. Test cũng kiểm tra NaN nằm ở chunk cuối bị từ chối, sau đó lần gọi tiếp theo vẫn đúng. Bộ test chung (T01–T13) cũng chạy trên V2-opt. Kết quả 181/181 PASS, compute-sanitizer 0 lỗi.
+
+Đã thử nhiều kích thước chunk với workload 1M×128 (mỗi kích thước 3 lần): 1 MiB 32.9 ms, **4 MiB 30.4 ms**, 16 MiB 36.5 ms, 64 MiB 49.9 ms. Chunk lớn chồng việc kém hơn (chunk đầu và chunk cuối không có gì chạy song song). Nhiều khả năng chunk nhỏ còn có lợi vì vừa trong cache L3 32 MB của CPU, nhưng điểm này chưa được đo trực tiếp.
+
+| Workload (máy x16) | V2 | V2-opt | Speedup V2-opt so với CPU |
+|---|---:|---:|---:|
+| 10k×32, k=10 | 0.297 | 0.161 | 0.85× |
+| 100k×64, k=10 | 2.12 | 1.51 | 2.30× |
+| 1M×128, k=10 | 55.6 | 30.9 | **2.78×** |
+
+Ở workload 1M, pipeline H2D + distance mất 30.6 ms cho 512 MB, tức khoảng 16.7 GB/s. Con số này đã gồm cả việc copy vào staging trên CPU và bước kiểm tra NaN/Inf. Speedup trong bảng là của **bản mở rộng**, được báo cáo tách riêng và không thay cho speedup V2 theo spec.
 
 Không tuyên bố đã cài đặt WarpSelect, và không lấy thời gian kernel đơn lẻ để kết luận về hiệu năng toàn pipeline.

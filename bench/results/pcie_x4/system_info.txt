@@ -8,3 +8,4 @@ build_type: Release
 gpu: NVIDIA GeForce RTX 3060 (CC 8.6, 11.6 GiB, 28 SMs) | CUDA driver API 13.2 | runtime 13.2 | nvcc 13.2
 nvidia_driver: NVRM version: NVIDIA UNIX x86_64 Kernel Module  595.99.02  Wed Aug 26 05:24:08 UTC 2026
 cpu_baseline: single-threaded V0 (std::nth_element + std::sort), float32
+pcie_link: x4 (current width 4, max width 16, max gen 3) per nvidia-smi

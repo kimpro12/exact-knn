@@ -20,13 +20,15 @@ import pandas as pd  # noqa: E402
 
 REQUIRED = ["mode", "N", "D", "k", "seed", "repeat", "run_index", "end_to_end_ms", "h2d_ms",
             "distance_ms", "topk_ms", "d2h_ms", "verified", "gpu_name", "notes"]
-MODES = ["cpu", "gpu_v1", "gpu_v2"]
-LABEL = {"cpu": "V0 CPU", "gpu_v1": "V1 GPU dist + CPU top-k", "gpu_v2": "V2 full GPU"}
+MODES = ["cpu", "gpu_v1", "gpu_v2", "gpu_v2_opt"]
+LABEL = {"cpu": "V0 CPU", "gpu_v1": "V1 GPU dist + CPU top-k", "gpu_v2": "V2 full GPU",
+         "gpu_v2_opt": "V2-opt (extension)"}
+TICK = {"cpu": "V0\nCPU", "gpu_v1": "V1\nGPU+CPU", "gpu_v2": "V2\nfull GPU", "gpu_v2_opt": "V2-opt\n(ext.)"}
 
 # Reference categorical palette (light mode), fixed slot order; validated with the
 # dataviz validator. Low-contrast slots are always direct-labeled.
 SURFACE, TEXT, TEXT2, GRID = "#fcfcfb", "#0b0b0b", "#52514e", "#e4e3df"
-COLOR = {"cpu": "#2a78d6", "gpu_v1": "#eb6834", "gpu_v2": "#1baf7a"}
+COLOR = {"cpu": "#2a78d6", "gpu_v1": "#eb6834", "gpu_v2": "#1baf7a", "gpu_v2_opt": "#eda100"}
 PARTS = [("h2d_ms", "H2D copy X,q", "#2a78d6"), ("distance_ms", "distance kernel", "#eb6834"),
          ("topk_ms", "top-k kernels", "#1baf7a"), ("d2h_ms", "D2H k results", "#eda100"),
          ("host_ms", "host: validate, alloc, launch", "#e87ba4")]
@@ -84,6 +86,8 @@ def main():
 
     main_wl = [(10000, 32, 10), (100000, 64, 10), (1000000, 128, 10)]
     rows = [w for w in main_wl if ((med.N == w[0]) & (med.D == w[1]) & (med.k == w[2])).any()]
+    modes = [m for m in MODES if (med["mode"] == m).any()]
+    gpu_modes = [m for m in modes if m != "cpu"]
 
     # Table (stdout)
     print(f"{'workload':<26}{'mode':<26}{'median e2e ms':>14}{'h2d':>9}{'dist':>8}{'topk':>8}{'d2h':>8}{'runs':>6}")
@@ -98,19 +102,19 @@ def main():
         return s.iloc[0] if len(s) else None
 
     # 1) Latency: small multiples, each panel its own linear scale.
-    fig, axes = plt.subplots(1, len(rows), figsize=(4.2 * len(rows), 4.2))
+    fig, axes = plt.subplots(1, len(rows), figsize=(1.4 * len(modes) * len(rows), 4.2))
     axes = axes if len(rows) > 1 else [axes]
     for ax, (n, d, k) in zip(axes, rows):
         style(ax)
-        vals = [pick(n, d, k, m) for m in MODES]
+        vals = [pick(n, d, k, m) for m in modes]
         top = max(v["end_to_end_ms"] for v in vals if v is not None)
-        for i, (m, v) in enumerate(zip(MODES, vals)):
+        for i, (m, v) in enumerate(zip(modes, vals)):
             if v is None:
                 continue
             column(ax, i, v["end_to_end_ms"], 0.5, COLOR[m])
             ax.text(i, v["end_to_end_ms"] + top * 0.02, fmt_ms(v["end_to_end_ms"]), ha="center", va="bottom",
                     color=TEXT, fontsize=9)
-        ax.set_xticks(range(len(MODES)), ["V0\nCPU", "V1\nGPU+CPU", "V2\nfull GPU"])
+        ax.set_xticks(range(len(modes)), [TICK[m] for m in modes])
         ax.set_ylim(0, top * 1.15)
         ax.set_title(f"N={n:,}, D={d}, k={k}", color=TEXT, fontsize=10, loc="left")
         ax.set_ylabel("End-to-end latency (ms)")
@@ -122,28 +126,29 @@ def main():
     # 2) Speedup vs CPU (end-to-end medians).
     fig, ax = plt.subplots(figsize=(7.5, 4.2))
     style(ax)
-    w = 0.3
+    w = 0.6 / len(gpu_modes)
     ymax = 0
     for j, (n, d, k) in enumerate(rows):
         c = pick(n, d, k, "cpu")
-        for i, m in enumerate(["gpu_v1", "gpu_v2"]):
+        for i, m in enumerate(gpu_modes):
             v = pick(n, d, k, m)
             if c is None or v is None:
                 continue
             s = c["end_to_end_ms"] / v["end_to_end_ms"]
             ymax = max(ymax, s)
-            x = j + (i - 0.5) * (w + 0.03)
+            x = j + (i - (len(gpu_modes) - 1) / 2) * (w + 0.03)
             column(ax, x, s, w, COLOR[m])
             ax.text(x, s + 0.02, f"{s:.2f}x", ha="center", va="bottom", color=TEXT, fontsize=9)
     ax.axhline(1.0, color=TEXT2, linewidth=1)
-    ax.text(len(rows) - 0.5, 1.02, "1x = same as CPU", ha="right", va="bottom", color=TEXT2, fontsize=8)
+    ax.text(-0.45, 1.02, "1x = same as CPU", ha="left", va="bottom", color=TEXT2, fontsize=8)
     ax.set_xticks(range(len(rows)), [f"N={n:,}\nD={d}, k={k}" for n, d, k in rows])
-    ax.set_ylim(0, max(1.5, ymax * 1.35))
+    ax.set_ylim(0, max(1.5, ymax * 1.3))
     ax.set_ylabel("Speedup vs CPU (x)")
-    ax.set_title("Speedup V2 (and V1) vs CPU: median CPU / median mode, end-to-end - higher is better",
+    ax.set_title("Speedup vs CPU (median CPU / median mode, end-to-end) - higher is better",
                  color=TEXT, fontsize=10, loc="left")
-    handles = [plt.Rectangle((0, 0), 1, 1, color=COLOR[m]) for m in ["gpu_v1", "gpu_v2"]]
-    ax.legend(handles, [LABEL["gpu_v1"], LABEL["gpu_v2"]], frameon=False, loc="upper left", ncol=2, labelcolor=TEXT)
+    handles = [plt.Rectangle((0, 0), 1, 1, color=COLOR[m]) for m in gpu_modes]
+    ax.legend(handles, [LABEL[m] for m in gpu_modes], frameon=False, loc="upper left", ncol=len(gpu_modes),
+              labelcolor=TEXT, fontsize=9)
     fig.tight_layout()
     fig.savefig(os.path.join(out, "fig_speedup.png"), dpi=150)
     plt.close(fig)
